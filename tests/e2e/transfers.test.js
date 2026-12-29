@@ -6,6 +6,8 @@ const shot = (p, n) => process.env.MIS_SHOTS ? p.screenshot({ path: path.join(pr
 
 it('leaves branch transfers out of MIS pages only, says so, and lets the user change it', async () => {
   const p = await h.open('fx1'); await p.setViewportSize({ width: 1100, height: 600 }); const rev = () => p.evaluate(() => E.pl(A.M, A.st.b, A.st.b).rev);
+  /* a company without branch transfers has the switch too; its figures are the same in both */
+  await p.go(''); const r0 = await rev(); expect(await p.locator('.ph p').innerText()).toMatch(/no branch transfers found/); for (const v of ['in', 'out']) { await p.locator(`#dbt [data-v=${v}]`).click(); expect(await p.locator(`#dbt [data-v=${v}]`).getAttribute('class')).toMatch(/on/); expect(await rev()).toBe(r0); }
   await p.go('pl'); const before = await rev();
   await p.evaluate(() => { const d = A.co.ds, to = d.months[d.months.length - 1].to; d.groups['Branch / Divisions'] = { parent: null }; d.ledgers['Branch Sales Out'] = { parent: 'Sales Accounts', src: 'tally' }; d.ledgers['Branch Purchase In'] = { parent: 'Purchase Accounts', src: 'tally' }; d.ledgers['Depot Punjab'] = { parent: 'Branch / Divisions', src: 'tally' };
     d.vouchers.push({ d: to, t: 'Sales', n: 'BT-1', f: 0, r: 9001, l: [['Depot Punjab', 200000], ['Branch Sales Out', -200000]] }, { d: to, t: 'Purchase', n: 'BT-2', f: 0, r: 9002, l: [['Branch Purchase In', 200000], ['Depot Punjab', -200000]] }); A.rebuild(true); A.route(); });
