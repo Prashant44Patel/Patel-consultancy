@@ -33,10 +33,17 @@ it('connects, follows Tally by itself, and says when it cannot', async () => {
   expect(await p.evaluate(() => { const L = A.co.ds.live; L.bad = 2; const s = LV.state(); L.bad = 0; return s[1] + s[2]; })).toMatch(/check2 balance\(s\) differ/);
   /* mapping and adjustments are the user's and stay through a full reading */
   await p.evaluate(() => { A.cfg().head = { 'Audit Fees': 'admin' }; A.saveCfg(); }); await p.go('settings/data'); await p.locator('#lvall').click(); await p.locator('#modal button[type=submit]').click(); await p.waitForFunction(() => !LV.st.busy && !document.querySelector('#lvall').disabled, null, { timeout: 20000 }); expect(await p.evaluate(() => A.M.L[A.M.LI['Audit Fees']].head)).toBe('admin');
-  /* every page opens; disconnecting keeps the figures and brings the file import back */
+  /* every page opens; disconnecting removes the figures, keeps the user's own settings and brings the file import back */
   for (const r of ['', 'pl', 'bs', 'cfs', 'mis', 'bmis', 'sales', 'ar', 'ar/ageing', 'ap/ageing', 'sku/recon', 'ue', 'adjust/entries', 'settings/vouchers', 'settings/mapping', 'ai']) { await p.go(r); expect(await p.locator('#view').innerText(), r).not.toMatch(/This page hit an error|undefined|NaN/); }
-  await p.go('settings/data'); await p.locator('#lvoff').click(); await p.locator('#modal button[type=submit]').click(); await p.waitForSelector('#lvgo'); expect(await p.locator('#lvp').count()).toBe(0); await p.go('settings/data'); expect(await p.locator('#drop').isVisible()).toBe(true); expect(await pat()).toBeCloseTo(want - 4000, 1); expect(await p.errors()).toEqual([]);
-});
+  await p.go('settings/data'); await p.locator('#lvoff').click(); await p.locator('#modal button[type=submit]').click(); await p.waitForSelector('#lvgo'); expect(await p.locator('#lvp').count()).toBe(0); await p.go('settings/data'); expect(await p.locator('#drop').isVisible()).toBe(true);
+  const gone = async () => { expect(await p.evaluate(() => [A.M, A.co.ds, A.co.tax === undefined, A.cfg().head['Audit Fees']])).toEqual([null, null, true, 'admin']); for (const r of ['', 'pl', 'reports', 'agents']) { await p.go(r); expect(await p.locator('#view').innerText(), r).toMatch(/no books yet/); } }; await gone(); await shot(p, 'disconnected'); await p.reload(); await p.waitForFunction(() => window.A && A.co); await gone();
+  /* connecting again brings them back */
+  const connect = async () => { await p.go('settings/data'); await p.waitForSelector('#lvgo'); await p.locator('#lvf').selectOption('2025-04-01'); await p.locator('#lvgo').click(); await p.waitForFunction(() => A.M && !LV.st.busy, null, { timeout: 20000 }); }; await connect(); expect(await pat()).toBeCloseTo(want - 4000, 1);
+  /* a company disconnected before this rule still holds figures: they go when asked */
+  await p.evaluate(async () => { A.co.live.on = false; await A.saveCo(A.co); }); await p.go(''); await p.go('settings/data'); await p.locator('#lvclr').click(); await p.locator('#modal button[type=submit]').click(); await p.waitForFunction(() => !A.M); await gone(); await p.go('settings/data'); await p.waitForSelector('#lvgo'); expect(await p.locator('#lvclr').count()).toBe(0);
+  /* books imported from files are not Tally's live figures and stay */
+  await connect(); await p.evaluate(async () => { delete A.co.ds.live; }); await p.go('settings/data'); await p.evaluate(async () => { A.co.live.on = false; await LV.clear(A.co); }); expect(await p.evaluate(() => !!A.co.ds && !!A.M)).toBe(true); expect(await p.errors()).toEqual([]);
+}, 90000);
 
 it('says when Tally is open with its connection off, or with another company, and reads at once when it is back', async () => {
   let up = false; const T = await fake(FX1), good = R.create({ host: '127.0.0.1', port: T.port, timeoutMs: 5000 }), none = R.create({ host: '127.0.0.1', port: 1 }); let seen = 1; const g = await start({ api: (q, r) => R.handler(up ? good : none, null, async () => seen)(q, r) });
