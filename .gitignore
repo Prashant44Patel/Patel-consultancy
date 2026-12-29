@@ -1,0 +1,17 @@
+# Installed packages (restore with: npm install)
+node_modules/
+
+# Secrets
+.env
+.env.*
+
+# Company data and backups: never upload
+*.misbackup
+*.db
+*.db-wal
+*.db-shm
+MIS team data/
+Tally-Cloud-Link/
+
+# Logs
+*.log

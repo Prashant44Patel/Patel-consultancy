@@ -1,0 +1,7 @@
+window.__sw3 = (async () => {
+  const L = []; const W8 = ms => new Promise(r => setTimeout(r, ms)); const $ = s => document.querySelector(s);
+  const routes = ['', 'ai', 'pl', 'pl/vendors', 'pl/channels', 'bs', 'cfs', 'mis', 'bmis', 'bmis/channels', 'bmis/config', 'ue', 'ue/channels', 'ue/customers', 'ue/products', 'ue/volumes', 'ue/setup', 'ue/adjust', 'sales', 'ar', 'ar/ageing', 'ap', 'ap/ageing', 'sku', 'sku/sales', 'sku/recon', 'sku/uploads', 'sku/map', 'adjust/stock', 'adjust/entries', 'adjust/audit', 'comp', 'comp/tracker', 'comp/docs', 'settings', 'settings/data', 'close'];
+  for (const r of routes) { const n0 = __err.length; location.hash = '#/' + r; await W8(450); const v = $('#view .view'); const bad = (v ? v.innerHTML : '').match(/NaN|undefined(?![a-z])/); if (bad && /comp/.test(r)) L.push('CTX ' + v.innerHTML.slice(Math.max(0, bad.index - 220), bad.index + 30)); L.push(`${__err.length > n0 ? 'FAIL' : bad ? 'WARN' : 'PASS'} #/${r}${bad ? ' text:' + bad[0] : ''} tray:${!!$('.ntb')} cv:${!!$('.rv [data-rv=edit]')} notices-inline:${[...document.querySelectorAll('#view .view > .notice, #view .view .notice')].filter(n => !n.closest('.ntray')).length}`); }
+  location.hash = '#/'; await W8(500); $('#dcust').click(); await W8(400); L.push((document.querySelector('.view.dedit #dgrid') ? 'PASS' : 'FAIL') + ' dashboard Customise still opens'); document.querySelector('#dcancel').click(); await W8(300);
+  return L;
+})();

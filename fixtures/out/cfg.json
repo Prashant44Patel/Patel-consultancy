@@ -1,0 +1,32 @@
+{
+ "head": {
+  "Amazon Fulfilment Fees": "log",
+  "Miscellaneous Expenses": "oexp"
+ },
+ "credit": {
+  "Amazon Seller Services – KA": 60,
+  "Amazon Seller Services – MH": 60
+ },
+ "users": [
+  {
+   "id": "u1",
+   "name": "SA User",
+   "role": "Super Admin"
+  },
+  {
+   "id": "u2",
+   "name": "FM User",
+   "role": "Finance Manager"
+  },
+  {
+   "id": "u3",
+   "name": "ACC User",
+   "role": "Accountant"
+  },
+  {
+   "id": "u4",
+   "name": "MV User",
+   "role": "Management Viewer"
+  }
+ ]
+}
