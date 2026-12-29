@@ -4,7 +4,10 @@
 
 A working copy of the handover's `reference-implementation`. The handover folder itself is unchanged.
 
-## Run
+## Open it online: https://prashant44patel.github.io/Patel-consultancy/
+Anyone can open this link on any computer or phone. There is no sign-in, and it starts empty: each visitor's companies stay in their own browser and are not sent anywhere or shared. Import Tally's Excel reports there; Live Tally works only with the version on the computer where Tally runs (below). Every push to `main` that changes `books-app` updates it (`.github/workflows/pages.yml`).
+
+## Run on this computer
 Double-click `start.cmd`, or run `npm start`, then open http://localhost:8080/ in Chrome or Edge. The Project 3 shell is at `/p3/`.
 Always use the same address: companies, files and the folder connection are stored in that browser for that address.
 
