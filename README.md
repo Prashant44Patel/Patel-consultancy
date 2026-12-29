@@ -35,7 +35,7 @@ Tally's own XML connection on port 9000 of this computer; nothing to buy or inst
 - Once a day, and whenever balances differ, every month is compared, so back-dated and deleted entries are found. A narration changed in an old month shows after the daily check.
 - Tally answers one request at a time, so its screen may pause for a few seconds during an update.
 - **Works licensed and in Educational mode.** Educational mode takes only the 1st, 2nd and 31st as dates and silently swaps any other for another period. The reader therefore asks only for periods on those dates and works out the 28th, 29th and 30th from them (for example 30 June = opening on 1 July). An answer for a different period is refused. In that mode Tally itself accepts new vouchers only on those three dates.
-- **Disconnect** removes the figures read from Tally from every page. Mapping, MIS formats and adjustments stay, and connecting again brings the figures back. Closing Tally does not remove anything: the last figures stay until it is open again.
+- **Disconnect** removes the figures read from Tally from every page. Mapping, MIS formats and adjustments stay, and connecting again brings the figures back. **When Tally is closed**, or another company is open in it, a connected company's figures are hidden, also in a new tab. They stay saved in this browser and return by themselves when Tally is open again.
 - Ageing uses Tally's bills only when they cover most of the balance.
 - Not read: stock item lines, cost centres. Not available in the team version.
 - `main.js` and `build.js` in `tally-connector` are the handover's originals and are not used.
