@@ -1,5 +1,7 @@
 /* The tool's own web address on this computer. It counts only while this computer's hosts file points it to this computer:
-   on the internet the name may belong to someone else, so without that line it is neither opened nor trusted. */
+   on the internet the name may belong to someone else, so without that line it is neither opened nor trusted.
+   The line, in C:/Windows/System32/drivers/etc/hosts (needs an administrator): 127.0.0.1 patelconsultancydashboard.com
+   Delete it before a real website goes live under this name, or this computer keeps opening its own copy. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const NAME = 'patelconsultancydashboard.com';

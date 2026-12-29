@@ -1,27 +1,19 @@
-# Patel Consultancy: MIS tool (working copy)
+# Patel Consultancy: MIS tool
+
+**Live URL: https://prashant44patel.github.io/Patel-consultancy/**
+
+Accounting, financial statements and MIS for any company, straight from its Tally books.
 
 **Name rule:** "Patel Consultancy" is the tool's name on screen only (menu, browser tab, sign-in, authenticator app). No report, MIS, export, print or file property may carry it; they show the client company. No person's name either: `X.noNames` in `export.js` takes them out of every Excel, PowerPoint and PDF file; screens and backup files keep them. `tests/e2e/brand.test.js` checks this. The browser database keeps its old internal name so that existing data stays.
 
 A working copy of the handover's `reference-implementation`. The handover folder itself is unchanged.
 
-## Open it online: https://prashant44patel.github.io/Patel-consultancy/
-Anyone can open this link on any computer or phone. There is no sign-in, and it starts empty: each visitor's companies stay in their own browser and are not sent anywhere or shared. Import Tally's Excel reports there; Live Tally works only with the version on the computer where Tally runs (below). Every push to `main` that changes `books-app` updates it (`.github/workflows/pages.yml`).
+## Open it online
+Anyone can open the live URL above on any computer or phone. There is no sign-in, and it starts empty: each visitor's companies stay in their own browser and are not sent anywhere or shared. Import Tally's Excel reports there; Live Tally works only with the version on the computer where Tally runs (below). Every push to `main` that changes `books-app` updates it (`.github/workflows/pages.yml`).
 
-## Run on this computer
-Double-click `start.cmd`, or run `npm start`, then open http://localhost:8080/ in Chrome or Edge. The Project 3 shell is at `/p3/`.
-Always use the same address: companies, files and the folder connection are stored in that browser for that address.
-
-### Address on this computer: http://patelconsultancydashboard.com:8080/
-Not a public website yet: the name works only on a computer where it has been pointed to that computer itself. Run this once in PowerShell and accept the Windows prompt; from then on `start.cmd` opens that address instead of `localhost`:
-
-```powershell
-Start-Process powershell -Verb RunAs -ArgumentList "-NoProfile -Command Add-Content -Path $env:windir\System32\drivers\etc\hosts -Value '','127.0.0.1 patelconsultancydashboard.com'"
-```
-
-- Companies saved at `localhost:8080` do not appear there by themselves. Move them with **Companies › Backup & restore**: download a backup at the old address and restore it at the new one.
-- Browsers allow a lasting folder connection only on `localhost` or https. At this address the data folder is chosen again by hand after files change, and backups are downloaded by hand.
-- Without that line the tool neither opens nor trusts the name (`tally-connector/src/address.js`), because on the internet it may belong to someone else.
-- Before the real website goes live, delete the line from `C:\Windows\System32\drivers\etc\hosts`; otherwise this computer keeps opening its own copy.
+## Live Tally: run on the computer where Tally runs
+Double-click `start.cmd`. It opens the tool in the browser (use Chrome or Edge).
+Companies, files and the folder connection are stored in that browser for the address they were added at. To move companies to the live URL or to another computer, use **Companies › Backup & restore**.
 
 ## Several companies
 1. **Companies › Add company.** The business type only picks a starting MIS layout.
@@ -91,7 +83,7 @@ Backup files are not password-protected. The files in the data folders and Tally
 ## Team version (office computer)
 One computer in the office holds the data; everyone signs in to it. The single-computer version above keeps working and is separate.
 
-1. Double-click `start-team.cmd` on the office computer and keep its window open. It opens http://localhost:8090/.
+1. Double-click `start-team.cmd` on the office computer and keep its window open. It opens in the browser.
 2. Make the owner's account, link the owner's phone (Google or Microsoft Authenticator) and keep the recovery codes.
 3. **Companies › Backup & restore.** Enter a second backup folder that is copied off the computer. To carry over existing companies, choose a `.misbackup` file from the single-computer version there.
 4. **Settings › Users & roles.** Add each person and choose their companies and roles. A person without access to a company receives nothing of it.
