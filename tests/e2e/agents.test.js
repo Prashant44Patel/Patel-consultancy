@@ -41,6 +41,14 @@ it('makes every report, agrees with the books, and keeps a saved one', async () 
   await p.go('reports/custom'); await p.locator('[data-c=r1]').selectOption('party'); await p.locator('[data-c=type]').selectOption('Sales'); await p.locator('[data-c=me]').selectOption('dr'); await p.locator('[data-c=led]').fill('Zepto'); await p.locator('[data-c=led]').press('Tab'); expect(await text(p, '#rpx')).toMatch(/Zepto/); await p.locator('#rps').click(); await p.locator('#rpnm').fill('My Zepto sales'); await p.locator('#modal .pri').click(); await p.waitForFunction(() => /my-0/.test(location.hash)); expect(await text(p, 'h1')).toBe('My Zepto sales'); await p.go('reports'); expect(await text(p, '#view')).toContain('My Zepto sales'); expect(await p.errors()).toEqual([]);
 }, 90000);
 
+it('shows only what is wrong in the chosen period, on every page', async () => {
+  const p = await open(); await put(p); await p.go('agents'); const nav = () => text(p, '#nav a[href="#/agents"]'), pick = async (a, b) => { await p.locator('#pa').selectOption(a); await p.locator('#pb').selectOption(b); }; expect(await nav()).toMatch(/3$/);
+  await pick('1', '1'); expect(await nav()).toMatch(/1$/); let t = await text(p, '#view'); expect(t).toMatch(/May 2025/); expect(t).toMatch(/Gum Landlord/); expect(t).not.toMatch(/Fir Consulting|Ash Logistics/); expect(t).toMatch(/No file for this period/);
+  await p.locator('#agal tr[data-i]').click(); await p.waitForFunction(() => /Deduct ₹6,000 more/.test(document.querySelector('#drill').innerText)); await p.evaluate(() => U.closeDrill()); await p.go('agents/2b'); expect(await text(p, '#agb')).toMatch(/No GSTR-2B file for May 2025/); await p.go(''); expect(await text(p, '#agline')).toMatch(/Gum Landlord has crossed/);
+  await pick('0', '0'); expect(await nav()).toMatch(/Agents$/); expect(await p.locator('#agline').count()).toBe(0); await p.go('agents/tds/al'); expect(await text(p, '#tb')).toMatch(/No vendor has crossed a limit without TDS in this period/); await p.go('agents/2b'); expect(await text(p, '#agt')).toMatch(/E-77/);
+  await p.locator('#pb').selectOption('2'); expect(await nav()).toMatch(/3$/); expect(await p.errors()).toEqual([]);
+}, 60000);
+
 it('keeps the period chosen for each company until the user changes it', async () => {
   const p = await h.open('fx1'); await p.evaluate(b => { A.cos.push({ id: 'two', name: 'Second Co', ds: b.ds, cfg: {}, syncs: [], test: true }); }, F.books()); await p.go(''); const one = await p.evaluate(() => A.co.id), per = () => p.evaluate(() => [A.M.months[A.st.a].key, A.M.months[A.st.b].key]), to = async id => { await p.locator('#co').selectOption(id); await p.waitForFunction(x => A.co.id === x, id); };
   const free = await per(); await p.locator('#pa').selectOption('1'); await p.locator('#pb').selectOption('4'); const mine = await per(); expect(mine).toEqual(['2025-05', '2025-08']); expect(mine).not.toEqual(free);
