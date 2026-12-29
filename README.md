@@ -1,6 +1,6 @@
 # Patel Consultancy: MIS tool
 
-**Live URL: https://prashant44patel.github.io/Patel-consultancy/**
+**URL: http://patelconsultancydashboard.com:8080/#/settings/data** (opens only on the computer where the tool runs; not live on the internet yet)
 
 Accounting, financial statements and MIS for any company, straight from its Tally books.
 
@@ -8,12 +8,9 @@ Accounting, financial statements and MIS for any company, straight from its Tall
 
 A working copy of the handover's `reference-implementation`. The handover folder itself is unchanged.
 
-## Open it online
-Anyone can open the live URL above on any computer or phone. There is no sign-in, and it starts empty: each visitor's companies stay in their own browser and are not sent anywhere or shared. Import Tally's Excel reports there; Live Tally works only with the version on the computer where Tally runs (below). Every push to `main` that changes `books-app` updates it (`.github/workflows/pages.yml`).
-
 ## Live Tally: run on the computer where Tally runs
 Double-click `start.cmd`. It opens the tool in the browser (use Chrome or Edge).
-Companies, files and the folder connection are stored in that browser for the address they were added at. To move companies to the live URL or to another computer, use **Companies › Backup & restore**.
+Companies, files and the folder connection are stored in that browser for the address they were added at. To move companies to another address or computer, use **Companies › Backup & restore**.
 
 ## Several companies
 1. **Companies › Add company.** The business type only picks a starting MIS layout.
