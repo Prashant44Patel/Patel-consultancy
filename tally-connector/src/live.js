@@ -104,10 +104,12 @@ const OKD = s => s == null || /^\d{4}-\d{2}-\d{2}$/.test(s);
 /* how many Tally windows run here: tells "Tally is closed" from "this Tally's connection is off" */
 const running = () => new Promise(ok => process.platform !== 'win32' ? ok(0) : require('child_process').execFile('tasklist', ['/fi', 'imagename eq tally.exe', '/fo', 'csv', '/nh'], { windowsHide: true, timeout: 5000 }, (e, out) => ok(e ? 0 : (String(out).match(/^"tally\.exe"/gim) || []).length)));
 const OFF = 'Tally is open, but the connection of this Tally is switched off. In that Tally press F1 (Help) › Settings › Connectivity › Client/Server configuration, set “TallyPrime acts as” to Both and Port to 9000, then close and open Tally again. If several Tally versions are installed, each one has its own setting.';
-const handler = (live, link, count) => { const far = link && create({ send: link.post, timeoutMs: 300000 }); return (q, r) => {
+/* also(): a further name of this computer (address.js), or '' */
+const handler = (live, link, count, also) => { const far = link && create({ send: link.post, timeoutMs: 300000 }); return (q, r) => {
   const send = (c, b) => { r.writeHead(c, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); r.end(JSON.stringify(b)); };
   const host = String(q.headers.host || ''), org = q.headers.origin;
-  if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) || (org && org !== 'http://' + host) || q.headers['x-mis'] !== '1' || q.method !== 'POST') { send(403, { error: 'Not allowed' }); return; }
+  const mine = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) || (also && host && host.replace(/:\d+$/, '') === also());
+  if (!mine || (org && org !== 'http://' + host) || q.headers['x-mis'] !== '1' || q.method !== 'POST') { send(403, { error: 'Not allowed' }); return; }
   let s = ''; q.on('data', d => { s += d; if (s.length > 1e4) q.destroy(); }); q.on('end', async () => {
     let b; try { b = JSON.parse(s); } catch (e) { b = null; } if (!b || typeof b !== 'object' || !OKD(b.from) || !OKD(b.to) || (b.company != null && typeof b.company !== 'string')) { send(400, { error: 'Bad request' }); return; }
     const cloud = b.via === 'cloud'; if (cloud && !far) { send(400, { error: 'Bad request' }); return; }

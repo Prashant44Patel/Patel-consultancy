@@ -8,6 +8,18 @@ A working copy of the handover's `reference-implementation`. The handover folder
 Double-click `start.cmd`, or run `npm start`, then open http://localhost:8080/ in Chrome or Edge. The Project 3 shell is at `/p3/`.
 Always use the same address: companies, files and the folder connection are stored in that browser for that address.
 
+### Address on this computer: http://patelconsultancydashboard.com:8080/
+Not a public website yet: the name works only on a computer where it has been pointed to that computer itself. Run this once in PowerShell and accept the Windows prompt; from then on `start.cmd` opens that address instead of `localhost`:
+
+```powershell
+Start-Process powershell -Verb RunAs -ArgumentList "-NoProfile -Command Add-Content -Path $env:windir\System32\drivers\etc\hosts -Value '','127.0.0.1 patelconsultancydashboard.com'"
+```
+
+- Companies saved at `localhost:8080` do not appear there by themselves. Move them with **Companies › Backup & restore**: download a backup at the old address and restore it at the new one.
+- Browsers allow a lasting folder connection only on `localhost` or https. At this address the data folder is chosen again by hand after files change, and backups are downloaded by hand.
+- Without that line the tool neither opens nor trusts the name (`tally-connector/src/address.js`), because on the internet it may belong to someone else.
+- Before the real website goes live, delete the line from `C:\Windows\System32\drivers\etc\hosts`; otherwise this computer keeps opening its own copy.
+
 ## Several companies
 1. **Companies › Add company.** The business type only picks a starting MIS layout.
 2. **Settings › Data & sync.** Connect it to the company open in TallyPrime (see Live Tally), or import its Tally reports. They go into the open company if it has no books yet.
