@@ -41,6 +41,15 @@ it('makes every report, agrees with the books, and keeps a saved one', async () 
   await p.go('reports/custom'); await p.locator('[data-c=r1]').selectOption('party'); await p.locator('[data-c=type]').selectOption('Sales'); await p.locator('[data-c=me]').selectOption('dr'); await p.locator('[data-c=led]').fill('Zepto'); await p.locator('[data-c=led]').press('Tab'); expect(await text(p, '#rpx')).toMatch(/Zepto/); await p.locator('#rps').click(); await p.locator('#rpnm').fill('My Zepto sales'); await p.locator('#modal .pri').click(); await p.waitForFunction(() => /my-0/.test(location.hash)); expect(await text(p, 'h1')).toBe('My Zepto sales'); await p.go('reports'); expect(await text(p, '#view')).toContain('My Zepto sales'); expect(await p.errors()).toEqual([]);
 }, 90000);
 
+it('keeps the period chosen for each company until the user changes it', async () => {
+  const p = await h.open('fx1'); await p.evaluate(b => { A.cos.push({ id: 'two', name: 'Second Co', ds: b.ds, cfg: {}, syncs: [], test: true }); }, F.books()); await p.go(''); const one = await p.evaluate(() => A.co.id), per = () => p.evaluate(() => [A.M.months[A.st.a].key, A.M.months[A.st.b].key]), to = async id => { await p.locator('#co').selectOption(id); await p.waitForFunction(x => A.co.id === x, id); };
+  const free = await per(); await p.locator('#pa').selectOption('1'); await p.locator('#pb').selectOption('4'); const mine = await per(); expect(mine).toEqual(['2025-05', '2025-08']); expect(mine).not.toEqual(free);
+  /* the other company has its own; each comes back as it was left */
+  await to('two'); const dflt = await per(); await p.locator('#pq [data-v=m]').click(); const other = await per(); expect(other[0]).toBe(other[1]); expect(other).not.toEqual(dflt); await to(one); expect(await per()).toEqual(mine); await to('two'); expect(await per()).toEqual(other); await to(one);
+  /* also after a rebuild and a reload; opening a month from a chart is a look, not a choice */
+  await p.evaluate(() => { A.st.a = A.st.b = 0; A.rebuild(); }); expect(await per()).toEqual(mine); await p.reload(); await p.waitForFunction(() => window.A && A.M); expect(await per()).toEqual(mine); expect(await p.errors()).toEqual([]);
+}, 60000);
+
 it('lets you choose the company on the dashboard', async () => {
   const p = await h.open('fx1'); await p.setViewportSize({ width: 1100, height: 600 }); await p.evaluate(b => { A.cos.push({ id: 'two', name: 'Second Co', ds: b.ds, cfg: {}, syncs: [], test: true }); }, F.books()); await p.go(''); expect(await p.locator('#dco option').allInnerTexts()).toEqual([await p.evaluate(() => A.co.name), 'Second Co', 'All companies…', '+ Add a company…']); expect(await p.locator('#dco').evaluate(e => e.getBoundingClientRect().bottom)).toBeLessThan(200);
   await p.locator('#dco').selectOption('two'); await p.waitForFunction(() => A.co.id === 'two'); expect(await p.locator('#dco').inputValue()).toBe('two'); expect(await text(p, '#nav a[href="#/agents"]')).toMatch(/\d/);

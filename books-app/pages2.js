@@ -401,7 +401,7 @@ const csPicker = M => {
     <div class="pk">${I.cal}<div><b>To</b><small>loaded up to ${esc(M.months[M.NM - 1].label)}</small></div><select id="csb" aria-label="To month">${opt(b)}</select></div>
     <div class="pks"><b>${esc(A.periodLabel())}</b><small>${b - a + 1} month${b > a ? 's' : ''} · custom period, or pick a preset</small></div>
     ${U.seg('cspre', pre.map(p => [p[0], p[1]]), cur)}</div>`,
-    bind: el => { const go = (x, y) => { st.a = Math.min(x, y); st.b = Math.max(x, y); A.shell(); A.route(); };
+    bind: el => { const go = (x, y) => { st.a = Math.min(x, y); st.b = Math.max(x, y); A.keepPer(); A.shell(); A.route(); };
       $('#csa', el).onchange = e => go(+e.target.value, Math.max(+e.target.value, st.b)); $('#csb', el).onchange = e => go(Math.min(st.a, +e.target.value), +e.target.value);
       U.bindSeg(el, 'cspre', v => { const p = pre.find(z => z[0] === v); go(p[2], p[3]); }); } };
 };

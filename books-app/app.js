@@ -26,10 +26,13 @@ A.cfg = () => A.co.cfg || (A.co.cfg = {});
 A.slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 /* ---------- company + model ---------- */
+/* the period the user chose for a company stays until the user changes it; kept per company in this browser, by month */
+A.keepPer = () => { try { localStorage.setItem('cb-per-' + A.co.id, A.M.months[A.st.a].key + '|' + A.M.months[A.st.b].key); } catch (e) { } };
+A.ownPer = () => { try { const [a, b] = (localStorage.getItem('cb-per-' + A.co.id) || '').split('|').map(k => A.M.months.findIndex(m => m.key === k)); return a >= 0 && b >= a ? [a, b] : null; } catch (e) { return null; } };
 A.rebuild = (keepPeriod) => {
   if (!A.co.ds) { A.M = null; A._M0 = null; A.st.a = A.st.b = 0; return; } /* added, books not imported yet */
   const t0 = performance.now(); A.M = E.model(A.co.ds, A.cfg()); A.M.ext = A.co.ext || null; A.M.company = A.co.name || A.M.company; A._M0 = null; A.buildMs = performance.now() - t0;
-  if (!keepPeriod) { A.st.b = A.M.NM - 1; A.st.a = fyStart(A.st.b); }
+  if (!keepPeriod) { const own = A.ownPer(); A.st.b = own ? own[1] : A.M.NM - 1; A.st.a = own ? own[0] : fyStart(A.st.b); }
   A.st.a = Math.min(A.st.a, A.M.NM - 1); A.st.b = Math.min(A.st.b, A.M.NM - 1);
 };
 /* Tally-only model (no manual stock values or adjustments): the "original" figures and the checks against Tally */
@@ -126,9 +129,9 @@ const shell = () => {
     const opt = (v) => M.months.map((m, i) => `<option value="${i}"${i === v ? ' selected' : ''}>${m.label}</option>`).join('');
     const n = A.span(); const quick = A.st.a === A.st.b ? 'm' : A.st.a === fyStart(A.st.b) ? 'ytd' : n === 3 ? 'q' : '';
     per.innerHTML = `${I.cal}<select id="pa" aria-label="From month">${opt(A.st.a)}</select><span class="mut">to</span><select id="pb" aria-label="To month">${opt(A.st.b)}</select>${U.seg('pq', [['m', 'Month'], ['q', 'Quarter'], ['ytd', 'YTD']], quick)}`;
-    $('#pa').onchange = e => { A.st.a = +e.target.value; if (A.st.a > A.st.b) A.st.b = A.st.a; shell(); route(); };
-    $('#pb').onchange = e => { A.st.b = +e.target.value; if (A.st.b < A.st.a) A.st.a = A.st.b; shell(); route(); };
-    U.bindSeg(per, 'pq', v => { const b = A.st.b; A.st.a = v === 'm' ? b : v === 'q' ? Math.max(fyStart(b), b - 2) : fyStart(b); shell(); route(); });
+    $('#pa').onchange = e => { A.st.a = +e.target.value; if (A.st.a > A.st.b) A.st.b = A.st.a; A.keepPer(); shell(); route(); };
+    $('#pb').onchange = e => { A.st.b = +e.target.value; if (A.st.b < A.st.a) A.st.a = A.st.b; A.keepPer(); shell(); route(); };
+    U.bindSeg(per, 'pq', v => { const b = A.st.b; A.st.a = v === 'm' ? b : v === 'q' ? Math.max(fyStart(b), b - 2) : fyStart(b); A.keepPer(); shell(); route(); });
     const last = A.co.syncs && A.co.syncs[A.co.syncs.length - 1];
     $('#sync').innerHTML = `<i class="dot${A.co.test ? '' : ''}"></i><span>${esc(A.co.ds.source)} · ${last ? 'synced ' + new Date(last.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span>`;
   } else { per.innerHTML = ''; $('#sync').innerHTML = ''; }
