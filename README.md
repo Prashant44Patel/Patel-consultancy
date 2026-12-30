@@ -1,10 +1,10 @@
-# Patel Consultancy: MIS tool
+# AccuPilot: MIS tool
 
 **URL: http://patelconsultancydashboard.com:8080/#/settings/data** (opens only on the computer where the tool runs; not live on the internet yet)
 
 Accounting, financial statements and MIS for any company, straight from its Tally books.
 
-**Name rule:** "Patel Consultancy" is the tool's name on screen only (menu, browser tab, sign-in, authenticator app). No report, MIS, export, print or file property may carry it; they show the client company. No person's name either: `X.noNames` in `export.js` takes them out of every Excel, PowerPoint and PDF file; screens and backup files keep them. `tests/e2e/brand.test.js` checks this. The browser database keeps its old internal name so that existing data stays.
+**Name rule:** "AccuPilot" is the tool's name on screen only (menu, browser tab, sign-in, authenticator app). No report, MIS, export, print or file property may carry it; they show the client company. No person's name either: `X.noNames` in `export.js` takes them out of every Excel, PowerPoint and PDF file; screens and backup files keep them. `tests/e2e/brand.test.js` checks this. The browser database keeps its old internal name so that existing data stays.
 
 A working copy of the handover's `reference-implementation`. The handover folder itself is unchanged.
 

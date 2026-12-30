@@ -16,7 +16,7 @@ it('counts the name only when it points to this computer', () => {
 it('opens there, may talk to Tally there, and stops trusting the name when the line is gone', async () => {
   expect(out).toContain(OWN); const ask = p => p.evaluate(async () => (await fetch('api/tally', { method: 'POST', headers: { 'content-type': 'application/json', 'x-mis': '1' }, body: '{"op":"status"}' })).status);
   for (const u of [`http://localhost:${PORT}/`, OWN]) {
-    const p = await br.newPage(); await p.goto(u); await p.waitForFunction(() => document.querySelector('#nav a')); expect(await p.title(), u).toMatch(/Patel Consultancy/); expect(await ask(p), u).toBe(502); /* allowed; there is no Tally on that port */
+    const p = await br.newPage(); await p.goto(u); await p.waitForFunction(() => document.querySelector('#nav a')); expect(await p.title(), u).toMatch(/AccuPilot/); expect(await ask(p), u).toBe(502); /* allowed; there is no Tally on that port */
     await p.evaluate(() => A.newCompany('My Client', {})); for (const r of ['backup', 'companies', 'company/folder', 'settings/data']) { await p.evaluate(x => { location.hash = '#/' + x; }, r); await p.waitForTimeout(150); expect(await p.locator('#view').innerText(), r).not.toMatch(/hit an error/); }
     if (u === OWN) { fs.writeFileSync(hosts, ''); expect(await ask(p)).toBe(403); } await p.close();
   }

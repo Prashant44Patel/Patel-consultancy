@@ -1,9 +1,9 @@
-/* The tool is called Patel Consultancy on screen. Nothing it produces may carry that name, or the tool's old one:
+/* The tool is called AccuPilot on screen. Nothing it produces may carry that name, or the tool's old one:
    not in the text, the file name or the hidden file properties. */
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
 import { start } from './harness.js';
-const NM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../node_modules'); const JSZip = createRequire(import.meta.url)('jszip'); const NAME = /patel|consultancy|colonel/i;
+const NM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../node_modules'); const JSZip = createRequire(import.meta.url)('jszip'); const NAME = /accupilot|patel|consultancy|colonel/i;
 let h; beforeAll(async () => { h = await start(); }, 60000); afterAll(() => h && h.close());
 const open = async () => { const p = await h.open('fx1'); for (const f of ['exceljs/dist/exceljs.min.js', 'pptxgenjs/dist/pptxgen.bundle.js', 'jszip/dist/jszip.min.js', 'jspdf/dist/jspdf.umd.min.js', 'jspdf-autotable/dist/jspdf.plugin.autotable.min.js']) await p.addScriptTag({ path: path.join(NM, f) }); await p.evaluate(() => { window.__f = []; X.save = async (b, n) => { __f.push({ n, b: [...new Uint8Array(await b.arrayBuffer())] }); return true; }; }); return p; };
 /* everything readable in an Excel, PowerPoint or ZIP file, including nested files and properties */
@@ -27,16 +27,16 @@ describe('names of people', () => {
 });
 
 describe('name of the tool', () => {
-  it('is Patel Consultancy on screen', async () => { const p = await h.open('fx1'); expect(await p.locator('.brand').innerText()).toMatch(/Patel Consultancy/); expect(await p.title()).toMatch(/Patel Consultancy/); expect(await p.evaluate(() => document.querySelector('.wmk').scrollWidth <= document.querySelector('.wmk').clientWidth + 1 && document.querySelector('.wmk').getBoundingClientRect().right < document.querySelector('.side').getBoundingClientRect().right)).toBe(true); for (const s of ['', 'p3/']) expect(fs.readFileSync(path.resolve(NM, s ? '../project3-shell/index.html' : '../books-app/index.html'), 'utf8')).not.toMatch(/colonel/i); await p.context().close(); });
+  it('is AccuPilot on screen', async () => { const p = await h.open('fx1'); expect(await p.locator('.brand').innerText()).toMatch(/AccuPilot/); expect(await p.title()).toMatch(/AccuPilot/); expect(await p.evaluate(() => document.querySelector('.wmk').scrollWidth <= document.querySelector('.wmk').clientWidth + 1 && document.querySelector('.wmk').getBoundingClientRect().right < document.querySelector('.side').getBoundingClientRect().right)).toBe(true); for (const s of ['', 'p3/']) expect(fs.readFileSync(path.resolve(NM, s ? '../project3-shell/index.html' : '../books-app/index.html'), 'utf8')).not.toMatch(/colonel/i); await p.context().close(); });
 
   it('is on no report page, and printing uses the company and report name', async () => {
     const p = await h.open('fx1'); for (const r of ['', 'pl', 'bs', 'cfs', 'mis', 'bmis', 'bmis/channels', 'bmis/config', 'ue', 'sales', 'ar', 'ar/ageing', 'ap', 'ap/ageing', 'sku', 'adjust/stock', 'adjust/entries', 'adjust/audit', 'comp', 'comp/tracker', 'comp/reports', 'comp/setup', 'company/sources', 'settings/data', 'ai', 'backup']) { await p.go(r); expect(await p.locator('#view').evaluate(e => e.outerHTML), r).not.toMatch(NAME); }
-    await p.go('pl'); const [co, during, side, after] = await p.evaluate(() => { dispatchEvent(new Event('beforeprint')); const d = document.title; dispatchEvent(new Event('afterprint')); return [A.co.name, d, 0, document.title]; }); expect(during).toBe(`${co} - Profit & Loss`); expect(after).toMatch(/Patel Consultancy/); await p.emulateMedia({ media: 'print' }); expect(await p.locator('.side').isVisible()).toBe(false); expect(await p.locator('header.top').isVisible()).toBe(false); await p.context().close();
+    await p.go('pl'); const [co, during, side, after] = await p.evaluate(() => { dispatchEvent(new Event('beforeprint')); const d = document.title; dispatchEvent(new Event('afterprint')); return [A.co.name, d, 0, document.title]; }); expect(during).toBe(`${co} - Profit & Loss`); expect(after).toMatch(/AccuPilot/); await p.emulateMedia({ media: 'print' }); expect(await p.locator('.side').isVisible()).toBe(false); expect(await p.locator('header.top').isVisible()).toBe(false); await p.context().close();
   });
 
   it.concurrent.each(['xlsx', 'pptx', 'pdf'])('is nowhere inside exported %s files', async kind => {
     const p = await open(); const co = await p.evaluate(() => A.co.name); for (const r of ['', 'pl', 'bs', 'mis', 'bmis', 'sales', 'ar/ageing', 'comp', 'comp/setup']) { await p.go(r); await p.evaluate(k => X.page(k), kind); }
-    const fs1 = await p.evaluate(() => __f); expect(fs1.length).toBeGreaterThanOrEqual(8); for (const f of fs1) { expect(f.n).not.toMatch(NAME); const b = Buffer.from(f.b); const t = kind === 'pdf' ? pdf(b) : await inside(b); expect(t.length).toBeGreaterThan(1000); const hit = t.match(/.{0,40}(patel|consultancy|colonel).{0,40}/i); expect(hit && hit[0], f.n).toBe(null); }
+    const fs1 = await p.evaluate(() => __f); expect(fs1.length).toBeGreaterThanOrEqual(8); for (const f of fs1) { expect(f.n).not.toMatch(NAME); const b = Buffer.from(f.b); const t = kind === 'pdf' ? pdf(b) : await inside(b); expect(t.length).toBeGreaterThan(1000); const hit = t.match(/.{0,40}(accupilot|patel|consultancy|colonel).{0,40}/i); expect(hit && hit[0], f.n).toBe(null); }
     const first = Buffer.from(fs1.find(f => /Profit/.test(f.n)).b); expect(kind === 'pdf' ? pdf(first) : await inside(first)).toContain(co.split(' ')[0]); expect(await p.errors()).toEqual([]); await p.context().close();
   }, 90000);
 

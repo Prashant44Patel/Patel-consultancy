@@ -180,7 +180,7 @@ const route = () => {
     if (inMis && A.M && A.M.ict) { const b = A.st.b, t = A.ictText(r[0] === 'mis' || (r[0] === 'bmis' && !r[1]) ? fyStart(b) : A.st.a, b), at = el.querySelector('.view > .phx'); if (t && at) { const n = document.createElement('div'); n.className = 'notice acc ovn keep ict'; n.innerHTML = t + ' <a class="lnk" href="#/bmis/config/transfers">Change</a>'; at.after(n); } }
     if (P.after) P.after(r); if (window.AGU) AGU.extra();
   } catch (e) { console.error(e); el.innerHTML = `<div class="view"><div class="notice bad">This page hit an error: ${esc(e.message)}</div></div>`; if (window.__err) __err.push(e.message + ' ' + (e.stack || '').split('\n')[1]); }
-  document.title = `${A.M ? A.M.company + ' · ' : ''}Patel Consultancy`;
+  document.title = `${A.M ? A.M.company + ' · ' : ''}AccuPilot`;
 };
 A.route = route;
 
