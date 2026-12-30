@@ -13,7 +13,7 @@ const LIBS = [...new Set(['comp.js', 'export.js'].flatMap(f => fs.readFileSync(p
 const CSP = `default-src 'none'; script-src 'self' ${LIBS}; worker-src blob: ${LIBS}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' blob: data:; frame-src blob:; object-src blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`;
 const HEAD = { 'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store', 'cross-origin-opener-policy': 'same-origin' };
 
-const create = ({ dir, now = Date.now } = {}) => {
+const create = ({ dir, now = Date.now, preview = false } = {}) => {
   const D = open(dir, now); const bg = AU.hashPw(AU.token()); /* checked for unknown names, so both answers take equally long */
   const owner = () => D.get('SELECT * FROM users WHERE owner=1'); const user = id => D.get('SELECT * FROM users WHERE id=?', id);
   const local = q => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(q.socket.remoteAddress) && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.headers.host || '') && !Object.keys(q.headers).some(h => /^(x-forwarded|forwarded|tailscale|cf-|x-real-ip|via)/.test(h));
@@ -77,8 +77,16 @@ const create = ({ dir, now = Date.now } = {}) => {
   };
 
   /* ---------- pages ---------- */
-  const page = () => fs.readFileSync(path.join(APP, 'index.html'), 'utf8').replace(/https:\/\/cdnjs[^"]*xlsx\.full\.min\.js/, 'vendor/xlsx.full.min.js').replace('<script src="backup.js"></script>', '<script src="backup.js"></script>\n<script src="vendor/qrcode.js"></script>\n<script src="team.js"></script>');
-  const file = (q, r, rel) => { if (rel === '/') rel = '/index.html'; if (rel === '/index.html') return send(q, r, 200, page(), TYPES['.html']); const f = rel.startsWith('/vendor/') ? within(VENDOR, rel.slice(7)) : within(APP, rel); if (!f) return send(q, r, 404, 'Not found', 'text/plain'); send(q, r, 200, fs.readFileSync(f), TYPES[path.extname(f)] || 'application/octet-stream'); };
+  const shell = () => fs.readFileSync(path.join(APP, 'index.html'), 'utf8').replace(/https:\/\/cdnjs[^"]*xlsx\.full\.min\.js/, 'vendor/xlsx.full.min.js');
+  const page = () => shell().replace('<script src="backup.js"></script>', '<script src="backup.js"></script>\n<script src="vendor/qrcode.js"></script>\n<script src="team.js"></script>');
+  const file = (q, r, rel) => {
+    if (rel === '/dashboard.html' || rel === '/demo-data.js') {
+      if (!preview) return send(q, r, 404, 'Not found', 'text/plain');
+      const demo = require('./dashboard-preview');
+      if (rel === '/dashboard.html') return send(q, r, 200, demo.page(shell()), TYPES['.html']);
+      return send(q, r, 200, demo.data(), TYPES['.js']);
+    }
+    if (rel === '/') rel = '/index.html'; if (rel === '/index.html') return send(q, r, 200, page(), TYPES['.html']); const f = rel.startsWith('/vendor/') ? within(VENDOR, rel.slice(7)) : within(APP, rel); if (!f) return send(q, r, 404, 'Not found', 'text/plain'); send(q, r, 200, fs.readFileSync(f), TYPES[path.extname(f)] || 'application/octet-stream'); };
   const srv = http.createServer(async (q, r) => {
     try {
       const url = new URL(q.url, 'http://x'), rel = decodeURIComponent(url.pathname); if (!rel.startsWith('/api/')) return q.method === 'GET' || q.method === 'HEAD' ? file(q, r, rel) : send(q, r, 405, 'Not allowed', 'text/plain');
@@ -99,10 +107,14 @@ const create = ({ dir, now = Date.now } = {}) => {
 module.exports = { create };
 
 if (require.main === module) {
-  const dir = process.env.MIS_DATA || path.join(__dirname, '../../MIS team data'), port = +process.env.PORT || 8090;
+  const preview = process.argv.includes('--preview');
+  const dir = preview ? fs.mkdtempSync(path.join(os.tmpdir(), 'mis-preview-')) : process.env.MIS_DATA || path.join(__dirname, '../../MIS team data');
+  const port = +process.env.PORT || 8090;
   (async () => {
-    const T = create({ dir });
+    const T = create({ dir, preview });
     if (process.argv.includes('--reset-owner')) { const x = await T.resetOwner(); console.log(`\nSign in as ${x.login}\nTemporary password: ${x.password}\n\nYou will choose a new password and link your phone again.\n`); T.D.close(); return; }
-    await T.listen(port); console.log(`\nThe team MIS is running. Keep this window open.\n\nOn this computer: http://localhost:${port}/\nData folder: ${path.resolve(dir)}\n`);
+    await T.listen(port);
+    if (preview) console.log(`Sample dashboard: http://localhost:${port}/dashboard.html#/`);
+    console.log(`\nThe team MIS is running. Keep this window open.\n\nOn this computer: http://localhost:${port}/\nData folder: ${path.resolve(dir)}\n`);
   })().catch(e => { console.error(e.code === 'EADDRINUSE' ? 'The team MIS is already running in another window.' : e.message); process.exitCode = 1; });
 }

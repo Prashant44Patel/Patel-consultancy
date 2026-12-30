@@ -77,3 +77,24 @@ describe('losing the office computer', () => {
     const x = await N.T.resetOwner(); expect((await c.get('all')).status).toBe(401); expect((await c.post('login', { login: x.login, password: x.password })).status).toBe(200); expect((await c.get('me')).body.stage).toBe('password'); await N.T.close();
   });
 });
+
+it('keeps the sample dashboard opt-in and links it to the team sign-in screen', async () => {
+  for (const preview of [false, true]) {
+    const team = create({ dir: tmp(), preview });
+    try {
+      const base = 'http://127.0.0.1:' + await team.listen(0);
+      const page = await fetch(base + '/dashboard.html');
+      const data = await fetch(base + '/demo-data.js');
+      expect(page.status).toBe(preview ? 200 : 404);
+      expect(data.status).toBe(preview ? 200 : 404);
+      if (preview) {
+        const html = await page.text();
+        expect(html).toContain('href="/" aria-label="Sign in"');
+        expect(html).not.toContain('src="team.js"');
+        expect(await data.text()).toContain('SYNTHETIC');
+        expect(await (await fetch(base + '/')).text()).toContain('src="team.js"');
+        expect((await fetch(base + '/api/all')).status).toBe(401);
+      }
+    } finally { await team.close(); }
+  }
+});

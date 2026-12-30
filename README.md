@@ -140,3 +140,13 @@ setup first. Google sign-in accepts matching verified Gmail or Google Workspace
 addresses for active members and still requires the authenticator code.
 
 Sign-in header photograph: https://images.unsplash.com/photo-1518531933037-91b2f5f229cc
+
+### Preview the dashboard and sign-in flow
+
+Run `node team/server.js --preview` and open http://localhost:8090/dashboard.html#/.
+Select **Sign in** next to **Explore**. A fresh preview starts with owner
+registration. After setup, signing out opens the login form. The dashboard
+uses the synthetic Fixture Foods company. Each preview launch creates a new
+temporary team data directory. Use test accounts only.
+
+The regular team server and the static GitHub Pages build exclude this sample dashboard.
