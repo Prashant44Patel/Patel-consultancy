@@ -13,8 +13,8 @@ const CX = ['#C2417A', '#2A8FBD', '#5E8C31', '#B07A2E', '#6E6A9E', '#8C5A3C'];
 
 /* ---------- hide / show, per report, per browser ---------- */
 let mem = {};
-const prefs = () => { try { return JSON.parse(localStorage.getItem('cb-ins') || '{}'); } catch (e) { return mem; } };
-const savePrefs = p => { mem = p; try { localStorage.setItem('cb-ins', JSON.stringify(p)); } catch (e) { } };
+const prefs = () => { try { return JSON.parse(localStorage.getItem(A.prefKey('cb-ins')) || '{}'); } catch (e) { return mem; } };
+const savePrefs = p => { mem = p; try { localStorage.setItem(A.prefKey('cb-ins'), JSON.stringify(p)); } catch (e) { } };
 
 /* ---------- formatting ---------- */
 /* change indicator: ↑ / ↓ with % (or points), coloured by whether the move is good */

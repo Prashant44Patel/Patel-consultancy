@@ -232,3 +232,63 @@ table.dt.cs small .vlink{font-size:inherit}
 .agv .tbar select.in,.trp .tbar select.in{width:auto;max-width:260px}.trp .tbar input#rpl{width:190px}.trp .tbar .sch input{width:130px}.agv table.agx .agw{min-width:118px}
 .agv .tiles.t5{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 18px}.agv table.agx td.nm{white-space:normal;min-width:110px}.agv table.agx .mono{font-size:12.5px;letter-spacing:-.01em}.agv table.agx th,.agv table.agx td{padding-left:4px;padding-right:8px}.agv table.agx th{white-space:normal;vertical-align:bottom}
 @media(max-width:900px){.agv .tiles.t5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Team sign-in and first-run registration */
+#team:has(.accessNav){background:radial-gradient(ellipse at 50% 60%,#d6efe7,transparent 65%),#f2fbf9;padding:84px 14px 28px;color:#174638}
+#team .tbox:has(.accessNav){margin:auto;max-width:400px;padding:0;border-radius:32px;box-shadow:0 20px 55px #113c3020;text-align:center}
+#team:has(.accessNav) .tbrand{display:none}
+#team .accessNav{position:absolute;top:0;left:0;width:100%;display:flex;align-items:center;padding:18px 5%;gap:20px}
+.accessNav strong,.accessNav #signin,#google{display:flex;align-items:center;justify-content:center;gap:9px}
+.accessNav strong{margin-right:auto;font-size:19px;letter-spacing:-.6px}
+.accessNav strong svg{width:28px;height:28px}
+#team:has(.accessNav) button:not(.pri){background:none;border:none;color:#216554;font:inherit;font-weight:650;cursor:pointer;padding:0}
+#team #signin{background:#144e41;color:white;padding:10px 17px;border-radius:24px}
+.canopy{height:clamp(116px,21vh,190px);background:linear-gradient(#00251a52,#00251a70),url(foliage.jpg) center 55%/cover;border-radius:32px 32px 0 0;position:relative;display:grid;place-items:center;color:white}
+.canopy>svg:first-child{width:53px;height:53px;margin-bottom:28px;stroke-width:1.45}
+.wave{position:absolute;bottom:-1px;width:100%;height:36%;left:0}
+.accessBody{padding:12px 36px 26px;position:relative}
+.accessBody:before,.accessBody:after{content:'';position:absolute;right:10px;top:2px;width:20px;height:40px;background:linear-gradient(120deg,#385815,#93ac43 49%,#577c22 51%,#26470f);border-radius:0 100%;transform:rotate(-10deg);filter:drop-shadow(2px 6px 4px #20361029)}
+.accessBody:after{right:26px;top:24px;transform:rotate(86deg) scale(.88)}
+#team .accessBody h1{font-size:30px;margin:0 0 3px}
+#team .accessBody p{color:#63766f;margin:0 0 24px}
+#team .entry{display:flex;align-items:center;gap:12px;background:#f2f5f4;border-radius:9px;padding:0 15px;color:#708079;margin:0 0 14px}
+#team .entry:focus-within{outline:2px solid #488b75}
+#team .entry input{border:none;outline:none;box-shadow:none;background:transparent;font:500 15px var(--ui);color:#183f34;padding:14px 0;margin:0;flex:1;min-width:0}
+#team .entry button{display:flex;color:inherit}
+#team #forgot{display:block;margin:-3px 0 0 auto;font-size:13px}
+#team .accessBody .err{color:#953c2b;margin:0;font-size:13px;padding-top:10px}
+#team .accessBody .pri,#team #google{width:100%;border-radius:30px;height:48px;background:#267362;color:white;font:650 17px var(--ui);margin-top:12px}
+#team #google{background:white;color:#243c35;border:1px solid #d7e1de;font-size:15px;margin:0}
+#team .accessBody button:hover{filter:brightness(.88)}
+.divide{display:flex;align-items:center;gap:12px;color:#697c76;font-size:13px;margin:13px 0}
+.divide:before,.divide:after{content:'';height:1px;background:#e1e9e6;flex:1}
+.accessBody footer{margin-top:20px;color:#647770;font-size:14px}
+#team .restore{cursor:pointer;margin:9px 0 0;color:#276953}
+.accessBody dialog{max-width:min(90vw,390px);border:none;border-radius:20px;padding:30px;color:inherit}
+.accessBody dialog::backdrop{background:#0e302b77}
+@media(max-width:520px){
+ #team .accessNav{gap:12px;font-size:13px;padding:18px 14px}
+ .accessNav strong{font-size:15px;gap:4px}
+ #team #signin{font-size:0;gap:0;padding:10px}
+ .accessBody{padding:12px 24px 22px}
+ #team .accessBody h1{font-size:26px}
+}
+#team .accessBody .pri{justify-content:center}
+#team .restore input[hidden]{display:none}
+#team #google svg{stroke:none}
+#team:has(#tn) .canopy{height:120px}
+
+/* The static dashboard's sample view and account preview */
+.dashboardLinks,.dashboardLinks button{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:650}
+.dashboardLinks{margin-left:auto;flex:none}
+.dashboardLinks a{color:var(--mark)}
+.dashboardLinks button{background:#164d3f;color:white;border:0;border-radius:22px;padding:9px 15px;cursor:pointer;font-size:14px}
+.dashboardDemo .top #who,.dashboardDemo .top #sync{display:none}
+#team #google:disabled{color:#68766f;cursor:default;background:#f5f7f6}
+@media(max-width:1200px){.dashboardLinks span{display:none}.dashboardLinks button{padding:9px}}
+@media(max-width:1050px){
+ header.top:has(.dashboardLinks){overflow-x:auto;scrollbar-width:none}
+ .dashboardLinks{position:sticky;right:0;z-index:2;padding-left:12px;background:var(--surface)}
+ .dashboardDemo .top #per,.dashboardDemo .top .xwrap{display:none}
+}
+#team .accessBody .accountNotice{color:#216554;font-weight:550}

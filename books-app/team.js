@@ -105,9 +105,42 @@ const box = html => { let t = $('#team'); if (!t) { t = document.createElement('
 const form = (t, f) => t.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const b = t.querySelector('form .btn.pri'), er = t.querySelector('.err'); er.textContent = ''; b.disabled = true; try { await f(k => t.querySelector('#' + k).value); } catch (x) { er.textContent = x.message; b.disabled = false; } });
 const inp = (id, l, type = 'text', more = '') => `<label for="${id}">${l}<input id="${id}" type="${type}" required ${more}></label>`; const end = b => `<p class="err" role="alert"></p><button class="btn pri">${b}</button>`; const post = (p, b) => raw('POST', p, b).then(r => r.json()); const out = '<p style="margin-top:16px"><button type="button" class="lnk" id="tout">Sign in as someone else</button></p>'; const bindOut = t => { const b = t.querySelector('#tout'); if (b) b.onclick = async () => { await post('logout', {}); location.reload(); }; };
 const codesPage = (codes, next) => { const t = box(`<h1>Save your recovery codes</h1><p>If you lose your phone, each code lets you sign in once. Write them down or print them, and keep them away from your computer. They are shown only now.</p><div class="codes">${codes.map(c => `<span>${esc(c)}</span>`).join('')}</div><button class="btn pri" id="tok">I have saved them</button>`); t.querySelector('#tok').onclick = next; };
+function accessPage(x,next,register) {
+  const setup = x.stage === 'setup';
+  const show = mode => accessPage(x,next,mode);
+  const t = U.accessCard(box, register, setup);
+  const message = text => t.querySelector('.err').textContent = text;
+  if (location.search === '?google=failed') {
+    message('Google sign-in failed. Use your activated team email or sign in with your password.');
+    history.replaceState(null,'',location.pathname + location.hash);
+  }
+  $('#signin').onclick = () => show(false);
+  $('#switchMode').onclick = () => show(!register);
+  const dialog = t.querySelector('dialog');
+  $('#explore').onclick = () => dialog.showModal();
+  dialog.querySelector('button').onclick = () => dialog.close();
+  if (!register) $('#forgot').onclick = () => message('Ask your team owner for a temporary password. Owners can run reset-owner.cmd on the office computer.');
+  $('#google').onclick = async () => {
+    try {
+      const result = await raw('GET','google').then(r => r.json());
+      if (result.url) location.assign(result.url);
+      else message(result.error);
+    } catch (e) { message(e.message); }
+  };
+  form(t, async v => {
+    if (register && !setup) return show(false);
+    if (register && v('tp') !== v('tp2')) throw new Error('The two passwords are not the same.');
+    await post(register ? 'setup' : 'login', { name:register ? v('tn') : undefined, login:v('tl'), password:v('tp') });
+    next();
+  });
+  if (register && setup) $('#tbk').onchange = async e => {
+    if (!e.target.files.length) return;
+    try { await raw('POST','restore',e.target.files[0]); next(); } catch (e) { message(e.message); }
+  };
+}
 const SC = {
-  setup: (x, next) => { if (!x.local) { box('<h1>Not set up yet</h1><p>Open this page on the office computer itself to set it up.</p>'); return; } const t = box(`<h1>Set up the team MIS</h1><p>You are making the owner's account. The owner adds people and decides which companies each of them sees.</p><form>${inp('tn', 'Your name', 'text', 'autocomplete="name"')}${inp('tl', 'Your email (used to sign in)', 'email', 'autocomplete="username"')}${inp('tp', 'Password, at least 12 characters', 'password', 'autocomplete="new-password"')}${inp('tp2', 'The same password again', 'password', 'autocomplete="new-password"')}${end('Continue')}</form><p style="margin-top:18px">Moving from a damaged computer? <label class="lnk" style="display:inline;cursor:pointer">Bring back a team backup<input type="file" id="tbk" accept=".misteam" hidden></label></p>`); form(t, async v => { if (v('tp') !== v('tp2')) throw new Error('The two passwords are not the same.'); await post('setup', { name: v('tn'), login: v('tl'), password: v('tp') }); next(); }); t.querySelector('#tbk').onchange = async e => { const er = t.querySelector('.err'); er.textContent = 'Checking the backup…'; try { await raw('POST', 'restore', e.target.files[0]); next(); } catch (y) { er.textContent = y.message; } }; },
-  login: (x, next) => form(box(`<h1>Sign in</h1><form>${inp('tl', 'Email', 'email', 'autocomplete="username"')}${inp('tp', 'Password', 'password', 'autocomplete="current-password"')}${end('Sign in')}</form>`), async v => { await post('login', { login: v('tl'), password: v('tp') }); next(); }),
+  setup: (x,next) => x.local ? accessPage(x,next,true) : box('<h1>Not set up yet</h1><p>Open this page on the office computer itself to set it up.</p>'),
+  login: (x,next) => accessPage(x,next,false),
   code: (x, next) => { const t = box(`<h1>Enter the code from your phone</h1><p>Open your authenticator app and type the 6 digits shown for AccuPilot. Without your phone, use one of your recovery codes.</p><form>${inp('tc', 'Code', 'text', 'autocomplete="one-time-code" maxlength="20"')}${end('Continue')}</form>${out}`); form(t, async v => { await post('code', { code: v('tc') }); next(); }); bindOut(t); },
   password: (x, next) => { const t = box(`<h1>Choose your own password</h1><p>It replaces the temporary one. Use at least 12 characters, such as three or four unrelated words.</p><form>${inp('tp', 'New password', 'password', 'autocomplete="new-password"')}${inp('tp2', 'The same password again', 'password', 'autocomplete="new-password"')}${end('Continue')}</form>${out}`); form(t, async v => { if (v('tp') !== v('tp2')) throw new Error('The two passwords are not the same.'); await post('password', { password: v('tp') }); next(); }); bindOut(t); },
   enroll: async (x, next) => { const k = await raw('GET', 'enroll').then(r => r.json()); const q = qrcode(0, 'M'); q.addData(k.uri); q.make(); const t = box(`<h1>Link your phone</h1><p>Install Google Authenticator or Microsoft Authenticator on your phone, choose to add an account, and scan this picture. From then on, signing in needs your password and a code from the phone.</p><div class="qr">${q.createSvgTag({ scalable: true, cellSize: 2, margin: 8 })}</div><p>Cannot scan? Type this key into the app: <code>${esc(k.key.match(/.{4}/g).join(' '))}</code></p><form>${inp('tc', 'The 6 digits the phone shows', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}${end('Link phone')}</form>${out}`); form(t, async v => { const r = await post('enroll', { code: v('tc') }); codesPage(r.codes, next); }); bindOut(t); }

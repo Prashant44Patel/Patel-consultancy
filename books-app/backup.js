@@ -8,8 +8,8 @@ const $ = U.$, esc = U.esc, I = U.ICON; const BK = window.BK = {};
 const STORES = ['co', 'cmp', 'docm', 'docb', 'files'], APP = 'mis-app-backup', KEEP = 30, HOUR = 36e5;
 const NAME = /^MIS backup \d{4}-\d{2}-\d{2}\.misbackup$/;
 const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-const meta = () => { try { return JSON.parse(localStorage.getItem('cb-backup')) || {}; } catch (e) { return {}; } };
-const setMeta = o => { try { localStorage.setItem('cb-backup', JSON.stringify(Object.assign(meta(), o))); } catch (e) { } BK.badge(); };
+const meta = () => { try { return JSON.parse(localStorage.getItem(A.prefKey('cb-backup'))) || {}; } catch (e) { return {}; } };
+const setMeta = o => { try { localStorage.setItem(A.prefKey('cb-backup'), JSON.stringify(Object.assign(meta(), o))); } catch (e) { } BK.badge(); };
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
 const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -81,8 +81,8 @@ P.backup = el => {
     const here = new Map(A.cos.map(c => [c.id, c])); const cl = B.recs.co.filter(c => here.has(c.id));
     const pick = await U.modal({ title: 'Restore this backup?', ok: 'Restore', body: `<p class="mlead">Made on ${esc(new Date(B.at).toLocaleString('en-IN'))}, with ${B.recs.co.length} compan${B.recs.co.length === 1 ? 'y' : 'ies'} and ${B.recs.docm.length} compliance document${B.recs.docm.length === 1 ? '' : 's'}.</p><table class="dt flat"><tbody>${B.recs.co.map(c => `<tr><td class="l"><b>${esc(c.name)}</b></td><td class="l">${here.has(c.id) ? `<select class="sm" data-c="${esc(c.id)}" aria-label="${esc(c.name)}"><option value="keep">Already here as ${esc(here.get(c.id).name)}: keep this computer's copy</option><option value="replace">Replace with the backup's copy</option></select>` : 'Will be added'}</td></tr>`).join('')}</tbody></table>${cl.length ? '<p class="hint">If you replace a company, a backup of what is here now is downloaded first.</p>' : ''}`, submit: bx => ({ keep: [...bx.querySelectorAll('select[data-c]')].filter(s => s.value === 'keep').map(s => s.dataset.c) }) });
     if (!pick) return; if (cl.length > pick.keep.length && !await dl()) { out.innerHTML = '<div class="notice bad">Nothing was restored, because the safety backup could not be saved.</div>'; return; }
-    try { const n = await BK.apply(B, pick.keep); try { sessionStorage.setItem('cb-restored', String(n)); } catch (x) { } location.hash = '#/companies'; location.reload(); } catch (x) { out.innerHTML = `<div class="notice bad">Nothing was restored: ${esc(x.message)}</div>`; }
+    try { const n = await BK.apply(B, pick.keep); try { sessionStorage.setItem(A.prefKey('cb-restored'), String(n)); } catch (x) { } location.hash = '#/companies'; location.reload(); } catch (x) { out.innerHTML = `<div class="notice bad">Nothing was restored: ${esc(x.message)}</div>`; }
   };
 };
-window.addEventListener('load', () => { try { const n = sessionStorage.getItem('cb-restored'); if (n != null) { sessionStorage.removeItem('cb-restored'); setTimeout(() => U.toast(`Restored: ${n} compan${n === '1' ? 'y' : 'ies'}. Connect the data folders again.`), 600); } } catch (e) { } if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); /* ask the browser not to clear this data when space runs low */ });
+window.addEventListener('load', () => { try { const n = sessionStorage.getItem(A.prefKey('cb-restored')); if (n != null) { sessionStorage.removeItem(A.prefKey('cb-restored')); setTimeout(() => U.toast(`Restored: ${n} compan${n === '1' ? 'y' : 'ies'}. Connect the data folders again.`), 600); } } catch (e) { } if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); /* ask the browser not to clear this data when space runs low */ });
 })();

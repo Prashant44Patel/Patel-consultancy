@@ -324,7 +324,7 @@ P.ai = (el, id) => {
   form.onsubmit = e => { e.preventDefault(); if (busy.on && busy.ctl) { busy.ctl.abort(); return; } ask(q.value); };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => ask(b.dataset.q));
   $('#ainew').onclick = () => { P._aiConv = null; A.route(); };
-  let pre = null; try { pre = sessionStorage.getItem('cb-ai-q'); sessionStorage.removeItem('cb-ai-q'); } catch (e) { }
+  let pre = null; try { pre = sessionStorage.getItem(A.prefKey('cb-ai-q')); sessionStorage.removeItem(A.prefKey('cb-ai-q')); } catch (e) { }
   if (pre) { P._aiConv = null; cv = null; ask(pre); } else setTimeout(() => q.focus(), 0);
 };
 const copy = async (text, btn) => { let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) { } t.remove(); } if (btn) { btn.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); } };
