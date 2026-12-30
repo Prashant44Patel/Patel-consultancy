@@ -150,3 +150,11 @@ uses the synthetic Fixture Foods company. Each preview launch creates a new
 temporary team data directory. Use test accounts only.
 
 The regular team server and the static GitHub Pages build exclude this sample dashboard.
+
+### Live dashboard
+
+The [public dashboard demo](https://prashant44patel.github.io/Patel-consultancy/?demo#/)
+generates illustrative numbers in the browser. Select **Open my workspace**
+for the normal browser-local app. The sample does not load your saved companies.
+On GitHub Pages, **Sign in** previews read-only fields and creates no accounts.
+Real authentication is available only on the separate team server.

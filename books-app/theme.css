@@ -277,3 +277,17 @@ table.dt.cs small .vlink{font-size:inherit}
 #team .restore input[hidden]{display:none}
 #team #google svg{stroke:none}
 #team:has(#tn) .canopy{height:120px}
+
+/* The static dashboard's sample view and account preview */
+.dashboardLinks,.dashboardLinks button{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:650}
+.dashboardLinks{margin-left:auto;flex:none}
+.dashboardLinks a{color:var(--mark)}
+.dashboardLinks button{background:#164d3f;color:white;border:0;border-radius:22px;padding:9px 15px;cursor:pointer;font-size:14px}
+.dashboardDemo .top #who,.dashboardDemo .top #sync{display:none}
+#team #google:disabled{color:#68766f;cursor:default;background:#f5f7f6}
+@media(max-width:1200px){.dashboardLinks span{display:none}.dashboardLinks button{padding:9px}}
+@media(max-width:1050px){
+ header.top:has(.dashboardLinks){overflow-x:auto;scrollbar-width:none}
+ .dashboardLinks{position:sticky;right:0;z-index:2;padding-left:12px;background:var(--surface)}
+ .dashboardDemo .top #per,.dashboardDemo .top .xwrap{display:none}
+}

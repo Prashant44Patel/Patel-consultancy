@@ -8,7 +8,7 @@ const $ = U.$, esc = U.esc, I = U.ICON;
 const DBN = 'colonel-books', STORE = 'co';
 /* v3 adds each company's reference files (files) and its connected data folder (dirs); v2 adds the compliance stores (records, document details, original documents) beside the companies */
 let idbP = null;
-const idb = () => idbP || (idbP = new Promise((res, rej) => { const r = indexedDB.open(DBN, 3); r.onupgradeneeded = () => { const d = r.result; [STORE, 'cmp', 'docm', 'docb', 'files', 'dirs'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); }; r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); idbP = null; }; res(r.result); }; r.onerror = () => { idbP = null; rej(r.error); }; r.onblocked = () => { idbP = null; rej(new Error('Close other tabs of this app and reload')); }; }));
+const idb = () => idbP || (idbP = new Promise((res, rej) => { const r = indexedDB.open(A.dashboardDemo ? 'patel-dashboard-demo' : DBN, 3); r.onupgradeneeded = () => { const d = r.result; [STORE, 'cmp', 'docm', 'docb', 'files', 'dirs'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); }; r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); idbP = null; }; res(r.result); }; r.onerror = () => { idbP = null; rej(r.error); }; r.onblocked = () => { idbP = null; rej(new Error('Close other tabs of this app and reload')); }; }));
 A.idb = idb;
 const tx = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode); const s = t.objectStore(STORE); const out = fn(s); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); };
 A.dbAll = () => tx('readonly', s => s.getAll());
@@ -63,7 +63,7 @@ A.fyStart = fyStart;
 A.useCompany = async (id) => {
   let rec = A.cos.find(c => c.id === id); if (!rec) return;
   if (A.team) { rec = await A.team.open(id); if (!rec) return; } /* the shared books are fetched when a company is opened */
-  A.co = rec; A.rebuild(); try { localStorage.setItem('cb-last', id); } catch (e) { }
+  A.co = rec; A.rebuild(); if (!A.dashboardDemo) { try { localStorage.setItem('cb-last', id); } catch (e) { } }
   shell(); route(); if (P.folderAuto) P.folderAuto();
 };
 const freeId = n => { const b = A.slug(n) || 'company'; let id = b, i = 2; while (A.cos.some(c => c.id === id)) id = b + '-' + i++; return id; };
