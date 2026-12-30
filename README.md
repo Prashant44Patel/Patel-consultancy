@@ -156,5 +156,23 @@ The regular team server and the static GitHub Pages build exclude this sample da
 The [public dashboard demo](https://prashant44patel.github.io/Patel-consultancy/?demo#/)
 generates illustrative numbers in the browser. Select **Open my workspace**
 for the normal browser-local app. The sample does not load your saved companies.
-On GitHub Pages, **Sign in** previews read-only fields and creates no accounts.
-Real authentication is available only on the separate team server.
+On GitHub Pages, select **Sign in** or open the [account page](https://prashant44patel.github.io/Patel-consultancy/?signin).
+Email registration, login, password recovery and sessions use Supabase Auth.
+Follow confirmation and reset links in the browser where you requested them
+so that the PKCE verification succeeds. Google appears as available only if
+enabled in that project's authentication providers.
+
+Each verified Supabase user gets a separate browser-local IndexedDB database.
+The existing signed-out browser workspace and the sample dashboard are separate.
+Existing records are not automatically assigned to a new account. Signing out
+does not erase the account's browser data. This is application-level separation,
+not protection against someone with access to the browser profile. Use distinct
+browser profiles on shared computers. No financial records are sent to Supabase
+or synced across devices. The office team server keeps its own accounts.
+
+In Supabase Auth URL Configuration, set the Site URL and allow the redirect
+`https://prashant44patel.github.io/Patel-consultancy/`. Configure custom SMTP
+for delivery to users outside your Supabase project team. Only the public
+project URL and publishable key belong in the browser. Never embed service
+keys or SMTP credentials. Run `npm ci` and `npm run build:auth` to regenerate
+the bundled Supabase Auth client after updating its pinned version.

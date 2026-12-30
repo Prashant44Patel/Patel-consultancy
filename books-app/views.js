@@ -44,8 +44,8 @@ RV.saved = saved;
 
 /* hide KPIs / charts, per report, per browser (kept from the earlier strip) */
 let mem = {};
-const prefs = () => { try { return JSON.parse(localStorage.getItem('cb-ins') || '{}'); } catch (e) { return mem; } };
-const savePrefs = p => { mem = p; try { localStorage.setItem('cb-ins', JSON.stringify(p)); } catch (e) { } };
+const prefs = () => { try { return JSON.parse(localStorage.getItem(A.prefKey('cb-ins')) || '{}'); } catch (e) { return mem; } };
+const savePrefs = p => { mem = p; try { localStorage.setItem(A.prefKey('cb-ins'), JSON.stringify(p)); } catch (e) { } };
 
 /* the edit session: only for the page (hash), company and person it was opened on */
 const edFor = key => { const e = P._rEdit; return e && e.key === key && e.hash === location.hash && e.co === (A.co && A.co.id) && e.u === A.user().id ? e : null; };
@@ -214,7 +214,7 @@ RV.tidy = r => {
   sec('Data warnings', G.w); sec('Reconciliation', G.r); sec('About this report', G.a); sec('How the figures are calculated', G.c);
   const ft = document.createElement('div'); ft.className = 'ntf'; ft.innerHTML = `<button class="btn sm" type="button">${I.chat || ''}Ask the AI Assistant to explain this report</button>`; tray.appendChild(ft);
   const title = (view.querySelector('.ph h1') || {}).textContent || 'this report';
-  ft.querySelector('button').onclick = () => { try { sessionStorage.setItem('cb-ai-q', `Explain the ${title} for ${A.periodLabel()}: what stands out, why it happened, and what we should do about it.`); } catch (e) { } location.hash = '#/ai'; };
+  ft.querySelector('button').onclick = () => { try { sessionStorage.setItem(A.prefKey('cb-ai-q'), `Explain the ${title} for ${A.periodLabel()}: what stands out, why it happened, and what we should do about it.`); } catch (e) { } location.hash = '#/ai'; };
   const phx = view.querySelector(':scope > .phx'); if (!phx) return;
   phx.after(tray);
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ntb'; b.setAttribute('aria-controls', 'ntray'); b.setAttribute('aria-expanded', String(!tray.hidden));

@@ -6,9 +6,14 @@ const $ = U.$, esc = U.esc, I = U.ICON;
 
 /* ---------- storage: IndexedDB in this browser only ---------- */
 const DBN = 'colonel-books', STORE = 'co';
+A.prefKey = name => A.accountId ? 'patel:' + A.accountId + ':' + name : name;
+const databaseName = () => A.dashboardDemo ? 'patel-dashboard-demo' : A.prefKey(DBN);
 /* v3 adds each company's reference files (files) and its connected data folder (dirs); v2 adds the compliance stores (records, document details, original documents) beside the companies */
 let idbP = null;
-const idb = () => idbP || (idbP = new Promise((res, rej) => { const r = indexedDB.open(A.dashboardDemo ? 'patel-dashboard-demo' : DBN, 3); r.onupgradeneeded = () => { const d = r.result; [STORE, 'cmp', 'docm', 'docb', 'files', 'dirs'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); }; r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); idbP = null; }; res(r.result); }; r.onerror = () => { idbP = null; rej(r.error); }; r.onblocked = () => { idbP = null; rej(new Error('Close other tabs of this app and reload')); }; }));
+const idb = async () => {
+  if (A.authReady) await A.authReady;
+  return idbP || (idbP = new Promise((res, rej) => { const r = indexedDB.open(databaseName(), 3); r.onupgradeneeded = () => { const d = r.result; [STORE, 'cmp', 'docm', 'docb', 'files', 'dirs'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); }; r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); idbP = null; }; res(r.result); }; r.onerror = () => { idbP = null; rej(r.error); }; r.onblocked = () => { idbP = null; rej(new Error('Close other tabs of this app and reload')); }; }));
+};
 A.idb = idb;
 const tx = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode); const s = t.objectStore(STORE); const out = fn(s); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); };
 A.dbAll = () => tx('readonly', s => s.getAll());
@@ -27,8 +32,8 @@ A.slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').
 
 /* ---------- company + model ---------- */
 /* the period the user chose for a company stays until the user changes it; kept per company in this browser, by month */
-A.keepPer = () => { try { localStorage.setItem('cb-per-' + A.co.id, A.M.months[A.st.a].key + '|' + A.M.months[A.st.b].key); } catch (e) { } };
-A.ownPer = () => { try { const [a, b] = (localStorage.getItem('cb-per-' + A.co.id) || '').split('|').map(k => A.M.months.findIndex(m => m.key === k)); return a >= 0 && b >= a ? [a, b] : null; } catch (e) { return null; } };
+A.keepPer = () => { try { localStorage.setItem(A.prefKey('cb-per-' + A.co.id), A.M.months[A.st.a].key + '|' + A.M.months[A.st.b].key); } catch (e) { } };
+A.ownPer = () => { try { const [a, b] = (localStorage.getItem(A.prefKey('cb-per-' + A.co.id)) || '').split('|').map(k => A.M.months.findIndex(m => m.key === k)); return a >= 0 && b >= a ? [a, b] : null; } catch (e) { return null; } };
 A.rebuild = (keepPeriod) => {
   if (!A.co.ds) { A.M = null; A._M0 = null; A.st.a = A.st.b = 0; return; } /* added, books not imported yet */
   const t0 = performance.now(); A.M = E.model(A.co.ds, A.cfg()); A.M.ext = A.co.ext || null; A.M.company = A.co.name || A.M.company; A._M0 = null; A.buildMs = performance.now() - t0;
@@ -38,8 +43,8 @@ A.rebuild = (keepPeriod) => {
 /* Tally-only model (no manual stock values or adjustments): the "original" figures and the checks against Tally */
 A.misM = () => { if (!A.M) return null; const F = A.M.full || A.M; return F._mis || (F._mis = E.misModel(F)); }; /* MIS pages: without branch transfers */
 /* the dashboard shows either view; the choice is kept per company in this browser */
-A.dashIct = () => { try { return localStorage.getItem('cb-dash-bt-' + A.co.id) === 'in' ? 'in' : 'out'; } catch (e) { return A._dashIct || 'out'; } };
-A.setDashIct = v => { A._dashIct = v; try { localStorage.setItem('cb-dash-bt-' + A.co.id, v); } catch (e) { } A.route(); };
+A.dashIct = () => { try { return localStorage.getItem(A.prefKey('cb-dash-bt-' + A.co.id)) === 'in' ? 'in' : 'out'; } catch (e) { return A._dashIct || 'out'; } };
+A.setDashIct = v => { A._dashIct = v; try { localStorage.setItem(A.prefKey('cb-dash-bt-' + A.co.id), v); } catch (e) { } A.route(); };
 A.ictText = (a, b) => { const x = A.misM().ict; if (!x) return ''; const s = x.sales(a, b), p = x.purch(a, b), d = p - s; if (Math.abs(s) < 0.5 && Math.abs(p) < 0.5) return ''; return `<b>Branch transfers are left out</b> of this report for ${esc(A.rangeLabel(a, b))}: sales ${U.cmp(s)}, purchases and costs ${U.cmp(p)}. The Profit & Loss page still includes them, as Tally does.${Math.abs(d) >= Math.max(100, Math.abs(s) / 1000) ? ` The two sides differ by ${U.inr(Math.abs(d))}, so profit here is ${d > 0 ? 'higher' : 'lower'} than in the Profit & Loss by that amount, before any stock effect (usually goods still on the way).` : ''}`; };
 A.sysM = () => !A.M ? null : !A.M.overrides ? A.M.full || A.M : (A._M0 || (A._M0 = E.model(A.co.ds, A.cfg(), { system: true })));
 A.checks = () => {
@@ -54,8 +59,8 @@ A.checks = () => {
 A.ROLES = ['Super Admin', 'Finance Manager', 'Accountant', 'Management Viewer'];
 const PERM = { adjust: [0, 1, 2], stock: [0, 1, 2], delete: [0, 1], users: [0], mapping: [0, 1, 2] };
 A.users = () => { const c = A.cfg(); if (!c.users || !c.users.length) c.users = [{ id: 'u1', name: 'Owner', role: 'Super Admin' }]; return c.users; };
-A.user = () => { if (!A.co) return { id: 'u0', name: 'Guest', role: 'Management Viewer' }; const us = A.users(); let id = null; try { id = localStorage.getItem('cb-user-' + A.co.id); } catch (e) { } return us.find(u => u.id === id) || us[0]; };
-A.setUser = id => { try { localStorage.setItem('cb-user-' + A.co.id, id); } catch (e) { } A.uid = id; };
+A.user = () => { if (!A.co) return { id: 'u0', name: 'Guest', role: 'Management Viewer' }; const us = A.users(); let id = null; try { id = localStorage.getItem(A.prefKey('cb-user-' + A.co.id)); } catch (e) { } return us.find(u => u.id === id) || us[0]; };
+A.setUser = id => { try { localStorage.setItem(A.prefKey('cb-user-' + A.co.id), id); } catch (e) { } A.uid = id; };
 A.can = act => { const r = A.ROLES.indexOf(A.user().role); return (PERM[act] || []).includes(r); };
 A.who = () => { const u = A.user(); return `${u.name} (${u.role})`; };
 const fyStart = b => { const M = A.M; let a = b; while (a > 0 && M.months[a].m !== 3) a--; return a; };
@@ -63,7 +68,7 @@ A.fyStart = fyStart;
 A.useCompany = async (id) => {
   let rec = A.cos.find(c => c.id === id); if (!rec) return;
   if (A.team) { rec = await A.team.open(id); if (!rec) return; } /* the shared books are fetched when a company is opened */
-  A.co = rec; A.rebuild(); if (!A.dashboardDemo) { try { localStorage.setItem('cb-last', id); } catch (e) { } }
+  A.co = rec; A.rebuild(); if (!A.dashboardDemo) { try { localStorage.setItem(A.prefKey('cb-last'), id); } catch (e) { } }
   shell(); route(); if (P.folderAuto) P.folderAuto();
 };
 const freeId = n => { const b = A.slug(n) || 'company'; let id = b, i = 2; while (A.cos.some(c => c.id === id)) id = b + '-' + i++; return id; };
@@ -228,12 +233,13 @@ A.rangeLabel = (a, b) => { const M = A.M; return a === b ? M.months[a].long : `$
 
 /* ---------- boot ---------- */
 const boot = async () => {
+  if (A.authReady) await A.authReady;
   /* menu button: on a phone it opens the drawer; on a wider screen it hides or shows the sidebar (remembered in this browser) */
   const navHide = h => { document.body.classList.toggle('navhide', h); const b = $('#menu'); b.setAttribute('aria-expanded', String(!h)); b.setAttribute('aria-label', h ? 'Show menu' : 'Hide menu'); b.title = h ? 'Show menu' : 'Hide menu'; window.dispatchEvent(new Event('resize')); };
-  let nh = false; try { nh = localStorage.getItem('cb-navhide') === '1'; } catch (e) { } navHide(nh);
+  let nh = false; try { nh = localStorage.getItem(A.prefKey('cb-navhide')) === '1'; } catch (e) { } navHide(nh);
   $('#menu').onclick = () => {
     if (matchMedia('(max-width:900px)').matches) { document.body.classList.toggle('navopen'); return; }
-    const h = !document.body.classList.contains('navhide'); navHide(h); try { localStorage.setItem('cb-navhide', h ? '1' : '0'); } catch (e) { }
+    const h = !document.body.classList.contains('navhide'); navHide(h); try { localStorage.setItem(A.prefKey('cb-navhide'), h ? '1' : '0'); } catch (e) { }
   };
   $('#nav').addEventListener('click', e => {
     if (e.target.closest('a')) { document.body.classList.remove('navopen'); return; }
@@ -242,14 +248,14 @@ const boot = async () => {
     $('#nav').querySelectorAll('button.grp').forEach(b => { const op = b.dataset.g === A.navG; b.classList.toggle('open', op); b.setAttribute('aria-expanded', String(op)); b.title = (op ? 'Collapse ' : 'Expand ') + b.textContent.trim(); const s = b.nextElementSibling; if (s) s.hidden = !op; });
   });
   /* the ☰ beside the logo hides the sidebar (on a phone it closes the drawer); the top-bar ☰ brings it back */
-  $('#navx').onclick = () => { if (matchMedia('(max-width:900px)').matches) { document.body.classList.remove('navopen'); return; } navHide(true); try { localStorage.setItem('cb-navhide', '1'); } catch (e) { } };
+  $('#navx').onclick = () => { if (matchMedia('(max-width:900px)').matches) { document.body.classList.remove('navopen'); return; } navHide(true); try { localStorage.setItem(A.prefKey('cb-navhide'), '1'); } catch (e) { } };
   $('#dim').onclick = U.closeDrill;
   /* the downloads capability answers asynchronously: ask early so a later click saves at once */
   try { if (window.claude && window.claude.use) A.dlP = window.claude.use('downloads'); } catch (e) { }
   $('#xbtn').onclick = e => { e.stopPropagation(); X.menu(); };
   if (A.team) A.cos = await A.dbAll(); else if (!window.__BOOT_DS) { try { A.cos = await Promise.race([A.dbAll(), new Promise((_, rej) => setTimeout(() => rej(new Error('storage timeout')), 4000))]); } catch (e) { A.cos = []; A.noDB = true; } }
   if (window.__BOOT_DS) { const ds = window.__BOOT_DS; A.cos = [{ id: A.slug(ds.company), name: ds.company, ds, cfg: {}, test: true, syncs: [{ at: ds.importedAt, kind: 'Manual import', ok: true, files: ds.files.map(f => f.name), months: ds.months.length, vouchers: ds.vouchers.length }], report: window.__BOOT_REPORT || null }]; }
-  let last = null; try { last = localStorage.getItem('cb-last'); } catch (e) { }
+  let last = null; try { last = localStorage.getItem(A.prefKey('cb-last')); } catch (e) { }
   if (A.cos.length) await A.useCompany((A.cos.find(c => c.id === last) || A.cos[0]).id); else { shell(); route(); }
 };
 window.addEventListener('DOMContentLoaded', boot);

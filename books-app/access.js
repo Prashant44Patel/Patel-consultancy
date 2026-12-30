@@ -1,4 +1,4 @@
-/* The static site only displays sample fields. Authentication is handled by team.js. */
+/* Shared form layout. The web account and office server handle their own requests. */
 (() => {
 'use strict';
 const paths = {
@@ -13,23 +13,23 @@ const field = (id, label, type, autocomplete, glyph) => `<label class="entry">${
   <input required id="${id}" type="${type}" placeholder="${label}" aria-label="${label}" autocomplete="${autocomplete}">
   ${type === 'password' ? `<button type="button" aria-label="Show password" class="reveal">${icon('eye')}</button>` : ''}</label>`;
 
-U.accessCard = (box, register, setup, sample = false) => {
+U.accessCard = (box, register, setup, personal = false) => {
   const html = `<header class="accessNav"><strong>${icon('plant')} Patel Consultancy</strong>
     <button id="explore">Explore</button><button id="signin" aria-label="Sign in">${icon('person')} Sign in</button></header>
     <div class="canopy">${icon('plant')}<svg class="wave" viewBox="0 0 400 70" preserveAspectRatio="none"><path fill="white" d="M0 43Q80 99 230 41T400 0V70H0Z"/></svg></div>
     <div class="accessBody">
     <h1>${register ? 'Register' : 'Welcome back'}</h1>
-    <p>${sample ? 'Preview only · No account is created' : register ? (setup ? 'Create your team owner account' : 'Join your team by invitation') : 'Sign in to your account'}</p>
+    <p>${register ? (personal ? 'Create your account' : setup ? 'Create your team owner account' : 'Join your team by invitation') : 'Sign in to your account'}</p>
     <form>
     ${register ? (setup ? field('tn','Full name','text','name','person') : '<p>Ask your team owner for a temporary password, then sign in to finish registration.</p>') : ''}
     ${!register || setup ? field('tl','Email address','email','username','mail') + field('tp',register?'Password (12+ characters)':'Password','password',register?'new-password':'current-password','lock') : ''}
     ${register ? (setup ? field('tp2','Confirm password','password','new-password','lock') : '') : '<button type="button" id="forgot">Forgot password?</button>'}
     <p class="err" role="alert"></p>
-    <button class="btn pri">${sample ? 'Back to dashboard' : register && setup ? 'Sign up' : 'Sign in'}</button></form>
+    <button class="btn pri">${register && setup ? 'Sign up' : 'Sign in'}</button></form>
     <div class="divide">or</div>
     <button id="google"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.95a5.1 5.1 0 0 1-2.21 3.34v2.77h3.57c2.09-1.93 3.29-4.77 3.29-8.12Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77C12 20 7 18 5.73 14H2v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.73 14a7 7 0 0 1 0-4V7H2a11 11 0 0 0 0 10Z"/><path fill="#EA4335" d="M5.73 10C7 6 12 4 16.2 7.13l3.15-3.15A11 11 0 0 0 2 7Z"/></svg>Continue with Google</button>
     <footer>${register ? 'Already have an account?' : 'Don’t have an account?'} <button id="switchMode">${register ? 'Sign in' : 'Sign up'}</button></footer>
-    ${setup && register && !sample ? '<label class="restore">Restore a team backup<input type="file" id="tbk" accept=".misteam" hidden></label>' : ''}
+    ${setup && register && !personal ? '<label class="restore">Restore a team backup<input type="file" id="tbk" accept=".misteam" hidden></label>' : ''}
     <dialog><h1>Explore Patel Consultancy</h1><p>Connect Tally books, prepare financial statements and review management reports with your team.</p><button>Close</button></dialog></div>`;
   const t = box(html);
   t.querySelectorAll('.reveal').forEach(b => b.onclick = () => {

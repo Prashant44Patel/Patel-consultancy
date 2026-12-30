@@ -1,5 +1,4 @@
-/* GitHub Pages serves the dashboard without the office API. Keep this tour
-   separate from team sessions and the caller's saved companies. */
+/* The sample view never opens an account database or the office API. */
 (() => {
 'use strict';
 if (A.team || window.__BOOT_DS || document.querySelector('.preview-links')) return;
@@ -57,45 +56,10 @@ const links = document.createElement('nav');
 links.className = 'dashboardLinks';
 links.setAttribute('aria-label', 'Dashboard access');
 links.innerHTML = `<a href="${demo ? '#/companies' : '?demo#/'}">Explore</a>
-  <button type="button" aria-label="Sign in" title="Sign-in preview">
+  <button type="button" aria-label="Sign in" title="Sign in" disabled>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 5 0 0 1 16 0v3"/>
     </svg><span>Sign in</span>
   </button>`;
 document.querySelector('header.top').append(links);
-const open = links.querySelector('button');
-open.onclick = () => {
-  const overlay = document.createElement('div');
-  const app = document.querySelector('.app');
-  overlay.id = 'team';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-label', 'Sign-in preview');
-  document.body.append(overlay);
-  app.inert = true;
-  const close = () => { overlay.remove(); app.inert = false; open.focus(); };
-  overlay.onkeydown = e => { if (e.key === 'Escape') close(); };
-  const box = html => {
-    overlay.innerHTML = `<div class="tbox">${html}</div>`;
-    return overlay;
-  };
-  const show = register => {
-    const card = U.accessCard(box, register, true, true);
-    const find = selector => card.querySelector(selector);
-    const values = { tn: 'Demo User', tl: 'demo@example.test', tp: 'Sample only', tp2: 'Sample only' };
-    for (const input of card.querySelectorAll('input')) {
-      input.readOnly = true;
-      input.autocomplete = 'off';
-      input.value = values[input.id];
-    }
-    find('form').onsubmit = e => { e.preventDefault(); close(); };
-    find('#explore').onclick = close;
-    find('#signin').onclick = () => show(false);
-    find('#switchMode').onclick = () => show(!register);
-    if (!register) find('#forgot').onclick = () => { find('.err').textContent = 'Password recovery is unavailable in the preview.'; };
-    find('#google').disabled = true;
-    find('#google').lastChild.textContent = 'Google sign-in unavailable';
-    find('#explore').focus();
-  };
-  show(false);
-};
 })();
