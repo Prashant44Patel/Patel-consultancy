@@ -6,7 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const { open, Refuse, ROLES } = require('./db.js'); const AU = require('./auth.js');
 const APP = path.join(__dirname, '../books-app'), VENDOR = path.join(__dirname, 'vendor');
 const MIN = 6e4, HOUR = 36e5, IDLE = 2 * HOUR, LIFE = 12 * HOUR, TRIES = 5, LOCK = 15 * MIN, TEMP = 7 * 24 * HOUR;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const TYPES = { '.jpg': 'image/jpeg', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 const within = (dir, rel) => { const f = path.join(dir, rel); return f.startsWith(dir + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; };
 /* scripts may only come from this server and from the exact library files the app names */
 const LIBS = [...new Set(['comp.js', 'export.js'].flatMap(f => fs.readFileSync(path.join(APP, f), 'utf8').match(/https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\/[\w./@-]+\.js/g) || []))].join(' ');
@@ -35,6 +35,7 @@ const create = ({ dir, now = Date.now } = {}) => {
   const login = v => { v = String(v || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || v.length > 200) throw new Refuse(400, 'Enter a full email address.'); if (D.get('SELECT 1 FROM users WHERE login=?', v)) throw new Refuse(400, 'Someone with this email is already here.'); return v; };
 
   const API = {
+    ...require('./google')({ send, begin, locked, D }),
     'GET me': (q, r, s) => { const none = !owner(); send(q, r, 200, { stage: none ? 'setup' : stage(s), local: local(q), me: s && stage(s) === 'ok' ? me(s.u) : null }); },
     /* the first account can only be made at the office computer itself */
     'POST setup': async (q, r) => { if (!local(q)) throw new Refuse(403, 'Set this up on the office computer itself.'); const b = await json(q); const u = { name: name(b.name), login: login(b.login) }; const bad = AU.badPw(b.password, u); if (bad) throw new Refuse(400, bad); const pw = await AU.hashPw(b.password); if (owner()) throw new Refuse(403, 'This is already set up.'); const id = 'p' + AU.word(10); D.run('INSERT INTO users(id,name,login,owner,pw,at) VALUES(?,?,?,1,?,?)', id, u.name, u.login, pw, D.iso()); const o = user(id); D.save(o, [['types', []], ['ext', {}], ['esc', 7], ['seq', 0]].map(([k, v]) => ({ s: 'cmp', id: '__global', k, v })), true); D.log(o, 'Set up'); send(q, r, 200, {}, undefined, begin(q, o, 0)); },

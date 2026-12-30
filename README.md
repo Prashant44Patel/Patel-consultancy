@@ -127,3 +127,16 @@ Built and tested on one computer with fictitious data: team version (sign-in, sh
 Live Tally was checked on 24 Dec 2026 through this tool against TallyPrime in Educational mode with a real company (nothing kept): 41,929 vouchers over 18 months and a change of financial year, 25,567 ledger balances with no difference, profit equal to Tally in the 17 months that can be compared, balance sheet balanced in all 18. First reading 185 seconds, an update without changes 9 seconds. Not tested yet on the real Tally: following a new entry, and a licensed Tally.
 
 Not tested (blocked): a licensed TallyPrime; real client files; the operating system's own folder picker (tests use a real folder handle in its place).
+
+### Optional Google sign-in (team server only)
+
+Create a Google OAuth web client with the exact authorized redirect URI
+`http://localhost:8090/api/google/callback` for local use, or the equivalent
+HTTPS URL on your trusted team host. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+and GOOGLE_REDIRECT_URI in the server process environment before launching
+`node team/server.js`. Keep secrets outside Git. Use the same hostname and port
+in your browser. Sign in once with the team password and complete authenticator
+setup first. Google sign-in accepts matching verified Gmail or Google Workspace
+addresses for active members and still requires the authenticator code.
+
+Sign-in header photograph: https://images.unsplash.com/photo-1518531933037-91b2f5f229cc

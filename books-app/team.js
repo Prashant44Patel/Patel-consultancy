@@ -105,9 +105,73 @@ const box = html => { let t = $('#team'); if (!t) { t = document.createElement('
 const form = (t, f) => t.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const b = t.querySelector('form .btn.pri'), er = t.querySelector('.err'); er.textContent = ''; b.disabled = true; try { await f(k => t.querySelector('#' + k).value); } catch (x) { er.textContent = x.message; b.disabled = false; } });
 const inp = (id, l, type = 'text', more = '') => `<label for="${id}">${l}<input id="${id}" type="${type}" required ${more}></label>`; const end = b => `<p class="err" role="alert"></p><button class="btn pri">${b}</button>`; const post = (p, b) => raw('POST', p, b).then(r => r.json()); const out = '<p style="margin-top:16px"><button type="button" class="lnk" id="tout">Sign in as someone else</button></p>'; const bindOut = t => { const b = t.querySelector('#tout'); if (b) b.onclick = async () => { await post('logout', {}); location.reload(); }; };
 const codesPage = (codes, next) => { const t = box(`<h1>Save your recovery codes</h1><p>If you lose your phone, each code lets you sign in once. Write them down or print them, and keep them away from your computer. They are shown only now.</p><div class="codes">${codes.map(c => `<span>${esc(c)}</span>`).join('')}</div><button class="btn pri" id="tok">I have saved them</button>`); t.querySelector('#tok').onclick = next; };
+const paths = {
+  person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-2a8 5 0 0 1 16 0v2',
+  mail:'M3 5h18v14H3z M3 6l9 7 9-7',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',
+  eye:'M2 12Q12 -3 22 12Q12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  plant:'M12 22V9 M12 14Q1 14 2 4Q12 4 12 14 M12 11Q12 2 22 2Q22 11 12 11 M5 21Q12 17 19 21'
+};
+const icon = name => `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
+const field = (id, label, type, autocomplete, glyph) => `<label class="entry">${icon(glyph)}
+  <input required id="${id}" type="${type}" placeholder="${label}" aria-label="${label}" autocomplete="${autocomplete}">
+  ${type === 'password' ? `<button type="button" aria-label="Show password" class="reveal">${icon('eye')}</button>` : ''}</label>`;
+function accessPage(x,next,register) {
+  const setup = x.stage === 'setup';
+  const show = mode => accessPage(x,next,mode);
+  const t = box(`<header class="accessNav"><strong>${icon('plant')} Patel Consultancy</strong>
+    <button id="explore">Explore</button><button id="signin" aria-label="Sign in">${icon('person')} Sign in</button></header>
+    <div class="canopy">${icon('plant')}<svg class="wave" viewBox="0 0 400 70" preserveAspectRatio="none"><path fill="white" d="M0 43Q80 99 230 41T400 0V70H0Z"/></svg></div>
+    <div class="accessBody">
+    <h1>${register ? 'Register' : 'Welcome back'}</h1>
+    <p>${register ? (setup ? 'Create your team owner account' : 'Join your team by invitation') : 'Sign in to your account'}</p>
+    <form>
+    ${register ? (setup ? field('tn','Full name','text','name','person') : '<p>Ask your team owner for a temporary password, then sign in to finish registration.</p>') : ''}
+    ${!register || setup ? field('tl','Email address','email','username','mail') + field('tp',register?'Password (12+ characters)':'Password','password',register?'new-password':'current-password','lock') : ''}
+    ${register ? (setup ? field('tp2','Confirm password','password','new-password','lock') : '') : '<button type="button" id="forgot">Forgot password?</button>'}
+    ${end(register && setup ? 'Sign up' : 'Sign in')}</form>
+    <div class="divide">or</div>
+    <button id="google"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.95a5.1 5.1 0 0 1-2.21 3.34v2.77h3.57c2.09-1.93 3.29-4.77 3.29-8.12Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77C12 20 7 18 5.73 14H2v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.73 14a7 7 0 0 1 0-4V7H2a11 11 0 0 0 0 10Z"/><path fill="#EA4335" d="M5.73 10C7 6 12 4 16.2 7.13l3.15-3.15A11 11 0 0 0 2 7Z"/></svg>Continue with Google</button>
+    <footer>${register ? 'Already have an account?' : 'Don’t have an account?'} <button id="switchMode">${register ? 'Sign in' : 'Sign up'}</button></footer>
+    ${setup && register ? '<label class="restore">Restore a team backup<input type="file" id="tbk" accept=".misteam" hidden></label>' : ''}
+    <dialog><h1>Explore Patel Consultancy</h1><p>Connect Tally books, prepare financial statements and review management reports with your team.</p><button>Close</button></dialog></div>`);
+  const message = text => t.querySelector('.err').textContent = text;
+  if (location.search === '?google=failed') {
+    message('Google sign-in failed. Use your activated team email or sign in with your password.');
+    history.replaceState(null,'',location.pathname + location.hash);
+  }
+  $('#signin').onclick = () => show(false);
+  $('#switchMode').onclick = () => show(!register);
+  const dialog = t.querySelector('dialog');
+  $('#explore').onclick = () => dialog.showModal();
+  dialog.querySelector('button').onclick = () => dialog.close();
+  t.querySelectorAll('.reveal').forEach(b => b.onclick = () => {
+    const input = b.previousElementSibling;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    b.ariaLabel = input.type === 'password' ? 'Show password' : 'Hide password';
+  });
+  if (!register) $('#forgot').onclick = () => message('Ask your team owner for a temporary password. Owners can run reset-owner.cmd on the office computer.');
+  $('#google').onclick = async () => {
+    try {
+      const result = await raw('GET','google').then(r => r.json());
+      if (result.url) location.assign(result.url);
+      else message(result.error);
+    } catch (e) { message(e.message); }
+  };
+  form(t, async v => {
+    if (register && !setup) return show(false);
+    if (register && v('tp') !== v('tp2')) throw new Error('The two passwords are not the same.');
+    await post(register ? 'setup' : 'login', { name:register ? v('tn') : undefined, login:v('tl'), password:v('tp') });
+    next();
+  });
+  if (register && setup) $('#tbk').onchange = async e => {
+    if (!e.target.files.length) return;
+    try { await raw('POST','restore',e.target.files[0]); next(); } catch (e) { message(e.message); }
+  };
+}
 const SC = {
-  setup: (x, next) => { if (!x.local) { box('<h1>Not set up yet</h1><p>Open this page on the office computer itself to set it up.</p>'); return; } const t = box(`<h1>Set up the team MIS</h1><p>You are making the owner's account. The owner adds people and decides which companies each of them sees.</p><form>${inp('tn', 'Your name', 'text', 'autocomplete="name"')}${inp('tl', 'Your email (used to sign in)', 'email', 'autocomplete="username"')}${inp('tp', 'Password, at least 12 characters', 'password', 'autocomplete="new-password"')}${inp('tp2', 'The same password again', 'password', 'autocomplete="new-password"')}${end('Continue')}</form><p style="margin-top:18px">Moving from a damaged computer? <label class="lnk" style="display:inline;cursor:pointer">Bring back a team backup<input type="file" id="tbk" accept=".misteam" hidden></label></p>`); form(t, async v => { if (v('tp') !== v('tp2')) throw new Error('The two passwords are not the same.'); await post('setup', { name: v('tn'), login: v('tl'), password: v('tp') }); next(); }); t.querySelector('#tbk').onchange = async e => { const er = t.querySelector('.err'); er.textContent = 'Checking the backup…'; try { await raw('POST', 'restore', e.target.files[0]); next(); } catch (y) { er.textContent = y.message; } }; },
-  login: (x, next) => form(box(`<h1>Sign in</h1><form>${inp('tl', 'Email', 'email', 'autocomplete="username"')}${inp('tp', 'Password', 'password', 'autocomplete="current-password"')}${end('Sign in')}</form>`), async v => { await post('login', { login: v('tl'), password: v('tp') }); next(); }),
+  setup: (x,next) => x.local ? accessPage(x,next,true) : box('<h1>Not set up yet</h1><p>Open this page on the office computer itself to set it up.</p>'),
+  login: (x,next) => accessPage(x,next,false),
   code: (x, next) => { const t = box(`<h1>Enter the code from your phone</h1><p>Open your authenticator app and type the 6 digits shown for Patel Consultancy. Without your phone, use one of your recovery codes.</p><form>${inp('tc', 'Code', 'text', 'autocomplete="one-time-code" maxlength="20"')}${end('Continue')}</form>${out}`); form(t, async v => { await post('code', { code: v('tc') }); next(); }); bindOut(t); },
   password: (x, next) => { const t = box(`<h1>Choose your own password</h1><p>It replaces the temporary one. Use at least 12 characters, such as three or four unrelated words.</p><form>${inp('tp', 'New password', 'password', 'autocomplete="new-password"')}${inp('tp2', 'The same password again', 'password', 'autocomplete="new-password"')}${end('Continue')}</form>${out}`); form(t, async v => { if (v('tp') !== v('tp2')) throw new Error('The two passwords are not the same.'); await post('password', { password: v('tp') }); next(); }); bindOut(t); },
   enroll: async (x, next) => { const k = await raw('GET', 'enroll').then(r => r.json()); const q = qrcode(0, 'M'); q.addData(k.uri); q.make(); const t = box(`<h1>Link your phone</h1><p>Install Google Authenticator or Microsoft Authenticator on your phone, choose to add an account, and scan this picture. From then on, signing in needs your password and a code from the phone.</p><div class="qr">${q.createSvgTag({ scalable: true, cellSize: 2, margin: 8 })}</div><p>Cannot scan? Type this key into the app: <code>${esc(k.key.match(/.{4}/g).join(' '))}</code></p><form>${inp('tc', 'The 6 digits the phone shows', 'text', 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"')}${end('Link phone')}</form>${out}`); form(t, async v => { const r = await post('enroll', { code: v('tc') }); codesPage(r.codes, next); }); bindOut(t); }
