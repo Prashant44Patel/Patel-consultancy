@@ -38,6 +38,7 @@ async function fixture(run) {
       if (action === 'token') {
         if (body.password === 'wrong') return respond({message:'Invalid login credentials'}, 400);
         if (body.email) user = {id:body.email === email ? 'user-1' : 'user-2', email:body.email};
+        user = {...user, app_metadata:{provider:'email'}, email_confirmed_at:'2026-01-01T00:00:00Z'};
         return respond({user, token_type:'bearer', access_token:'test-token', refresh_token:'test-refresh', expires_in:3600});
       }
       return respond({message:'Unexpected call'}, 400);
@@ -76,9 +77,25 @@ it('opens an editable sign-in from the mobile demo and confirms registration via
   expect(signup.params.get('redirect_to')).toBe(root);
   expect(signup.body).toMatchObject({email,data:{full_name:'Alex Green'},code_challenge_method:'s256'});
   await page.goto(root + '?code=example');
-  await page.waitForSelector('.dashboardLinks button[aria-label^="Sign out"]');
+  await page.waitForSelector('#team h1');
+  expect(await page.innerText('#team h1')).toBe('Email confirmed');
   expect(page.url()).toBe(root);
   expect(calls.some(c => c.body?.auth_code === 'example' && c.body.code_verifier)).toBe(true);
+  await page.click('button:has-text("Continue to dashboard")');
+  expect(await page.locator('#team').count()).toBe(0);
+  await page.waitForSelector('.dashboardLinks button[aria-label^="Sign out"]');
+  await page.reload();
+  await page.waitForSelector('.dashboardLinks button[aria-label^="Sign out"]');
+  expect(await page.locator('#team').count()).toBe(0);
+}));
+
+it('offers sign-in without showing success for an expired confirmation link', () => fixture(async (page, calls, root) => {
+  await page.goto(root + '?error=access_denied&error_code=otp_expired');
+  await page.waitForSelector('.accountNotice');
+  expect(page.url()).toBe(root);
+  expect(await page.innerText('#team h1')).toBe('Welcome back');
+  expect(await page.innerText('.accountNotice')).toContain('try signing in');
+  expect(calls.some(c => c.action === 'token')).toBe(false);
 }));
 
 it('rejects incorrect credentials, restores a session, and keeps two company stores separate', () => fixture(async (p) => {

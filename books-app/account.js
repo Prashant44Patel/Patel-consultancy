@@ -174,6 +174,7 @@ async function start() {
     flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true
   });
   let recovery = false;
+  let emailCallbackId;
   let notice = '';
   if (code || callbackError) {
     history.replaceState(null, '', root);
@@ -181,8 +182,9 @@ async function start() {
       if (!code || callbackError) throw new Error();
       const result = await checked(client.exchangeCodeForSession(code));
       recovery = result.redirectType === 'recovery';
+      if (!recovery && result.user?.app_metadata?.provider === 'email') emailCallbackId = result.user.id;
     } catch {
-      notice = 'This link has expired or was opened in another browser. Sign in or request a new link.';
+      notice = 'This link may have expired or opened in another browser. If you just confirmed your email, try signing in. For a password reset, request a new link.';
     }
   }
   const {session} = await checked(client.getSession());
@@ -213,6 +215,14 @@ async function start() {
   if (recovery && user) {
     show('reset');
     return new Promise(() => {}); // Do not open local records during password recovery.
+  }
+  if (emailCallbackId && emailCallbackId === id && user.email_confirmed_at) {
+    const card = U.confirmedCard(box);
+    card.setAttribute('aria-label', 'Email confirmed');
+    const next = card.querySelector('.pri');
+    next.onclick = close;
+    card.onkeydown = event => { if (event.key === 'Escape') close(); };
+    next.focus();
   }
 }
 

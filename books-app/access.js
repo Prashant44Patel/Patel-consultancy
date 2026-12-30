@@ -13,10 +13,20 @@ const field = (id, label, type, autocomplete, glyph) => `<label class="entry">${
   <input required id="${id}" type="${type}" placeholder="${label}" aria-label="${label}" autocomplete="${autocomplete}">
   ${type === 'password' ? `<button type="button" aria-label="Show password" class="reveal">${icon('eye')}</button>` : ''}</label>`;
 
+const accessHeader = (controls = '') => `<header class="accessNav"><strong>${icon('plant')} Patel Consultancy</strong>
+    ${controls}</header>
+    <div class="canopy">${icon('plant')}<svg class="wave" viewBox="0 0 400 70" preserveAspectRatio="none"><path fill="white" d="M0 43Q80 99 230 41T400 0V70H0Z"/></svg></div>`;
+
+U.confirmedCard = box => box(`${accessHeader()}
+    <div class="accessBody">
+      <h1>Email confirmed</h1>
+      <p>You’re signed in to Patel Consultancy.</p>
+      <button class="btn pri">Continue to dashboard</button>
+    </div>`);
+
 U.accessCard = (box, register, setup, personal = false) => {
-  const html = `<header class="accessNav"><strong>${icon('plant')} Patel Consultancy</strong>
-    <button id="explore">Explore</button><button id="signin" aria-label="Sign in">${icon('person')} Sign in</button></header>
-    <div class="canopy">${icon('plant')}<svg class="wave" viewBox="0 0 400 70" preserveAspectRatio="none"><path fill="white" d="M0 43Q80 99 230 41T400 0V70H0Z"/></svg></div>
+  const controls = `<button id="explore">Explore</button><button id="signin" aria-label="Sign in">${icon('person')} Sign in</button>`;
+  const html = `${accessHeader(controls)}
     <div class="accessBody">
     <h1>${register ? 'Register' : 'Welcome back'}</h1>
     <p>${register ? (personal ? 'Create your account' : setup ? 'Create your team owner account' : 'Join your team by invitation') : 'Sign in to your account'}</p>
