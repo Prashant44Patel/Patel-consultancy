@@ -24,7 +24,7 @@ module.exports = async F => {
     if (S.edu && [a, b].some(d => d && !/-(01|02|31)$/.test(d))) { S.swapped = (S.swapped || 0) + 1; a = '2025-04-01'; b = '2025-04-02'; }
     const vs = S.v.filter(v => v.d >= a && v.d <= b);
     switch (id) {
-      case 'MISCompanies': return S.open ? rows([[F.company, start, start, 'guid-1', S.altVch, S.altMst, S.edu ? 1 : 0]]) : '';
+      case 'MISCompanies': return S.open ? rows((S.names || [F.company]).map((n, i) => [n, start, start, 'guid-' + (i + 1), S.altVch, S.altMst, S.edu ? 1 : 0])) : '';
       case 'MISGroups': { const g = new Map([['Stock-in-Hand', 'Current Assets']]); S.chart.forEach(([, p]) => p.forEach((x, i) => g.set(x, p[i + 1] || '\u0004 Primary'))); return rows([...g].map(([n, p]) => [n, p, REV[n] ? 1 : 0, /Expenses|Purchase/.test(n) ? 1 : 0, /^(Sales|Purchase|Direct|Plant)/.test(n) ? 1 : 0])); }
       case 'MISLedgers': return rows([[NAME, '\u0004 Primary'], ...S.chart.map(c => [c[0], c[1][0]])]);
       case 'MISVchTypes': return rows(Object.entries({ ...Object.fromEntries(S.v.map(v => [v.t, v.t])), ...S.types }));

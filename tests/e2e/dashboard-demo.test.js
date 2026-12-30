@@ -111,7 +111,8 @@ it('rejects incorrect credentials, restores a session, and keeps two company sto
   await p.evaluate(() => A.newCompany('Alex Books'));
   await p.reload();
   await p.waitForSelector('#view h1');
-  expect(await p.evaluate(() => A.co.name)).toBe('Alex Books');
+  /* a company without books is listed, but not chosen by itself */
+  expect(await p.evaluate(() => [A.co, A.cos.map(c => c.name)])).toEqual([null, ['Alex Books']]);
   await signOut(p);
   await signIn(p,'other@example.test');
   await p.waitForSelector('#view h1');

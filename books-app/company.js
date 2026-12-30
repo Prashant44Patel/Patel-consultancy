@@ -38,7 +38,7 @@ P.companies = (el, sub) => {
 /* ---------- one company ---------- */
 const CT = [['reference', 'Reference MIS'], ['sources', 'Where numbers come from'], ['folder', 'Data folder']];
 P.company = (el, tab) => {
-  if (!A.co) { location.hash = '#/companies/new'; return; }
+  if (!A.co) { location.hash = A.cos.length ? '#/companies' : '#/companies/new'; return; }
   el.innerHTML = `<div class="view">${head(CT.find(t => t[0] === tab) ? CT.find(t => t[0] === tab)[1] : 'Reference MIS', esc(A.co.name))}<nav class="tabs">${CT.map(([k, l]) => `<a href="#/company/${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</nav><div id="cob0"></div></div>`;
   ({ sources: sourcesPage, folder: folderPage }[tab] || refPage)($('#cob0'));
 };

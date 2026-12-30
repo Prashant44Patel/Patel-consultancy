@@ -126,7 +126,7 @@ const shell = () => {
   }).join('');
   if (A.navS !== k) { A.navS = k; const o = $('#nav .on'), n = $('#nav'); n.scrollTop = 0; if (o) { const over = o.getBoundingClientRect().bottom - n.getBoundingClientRect().bottom; if (over > 0) n.scrollTop = over + 8; } }
   const sel = $('#co');
-  sel.innerHTML = A.cos.length ? A.cos.map(c => `<option value="${esc(c.id)}"${A.co && c.id === A.co.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('') + '<option value="__add">+ Add company…</option>' : '<option>No company yet</option>';
+  sel.innerHTML = A.cos.length ? (A.co ? '' : '<option value="" selected disabled>Select a company</option>') + A.cos.map(c => `<option value="${esc(c.id)}"${A.co && c.id === A.co.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('') + '<option value="__add">+ Add company…</option>' : '<option>No company yet</option>';
   sel.title = A.co ? A.co.name : '';
   sel.onchange = () => { if (sel.value === '__add') { location.hash = '#/companies/new'; sel.value = A.co ? A.co.id : ''; return; } A.useCompany(sel.value); };
   const per = $('#per');
@@ -256,7 +256,11 @@ const boot = async () => {
   if (A.team) A.cos = await A.dbAll(); else if (!window.__BOOT_DS) { try { A.cos = await Promise.race([A.dbAll(), new Promise((_, rej) => setTimeout(() => rej(new Error('storage timeout')), 4000))]); } catch (e) { A.cos = []; A.noDB = true; } }
   if (window.__BOOT_DS) { const ds = window.__BOOT_DS; A.cos = [{ id: A.slug(ds.company), name: ds.company, ds, cfg: {}, test: true, syncs: [{ at: ds.importedAt, kind: 'Manual import', ok: true, files: ds.files.map(f => f.name), months: ds.months.length, vouchers: ds.vouchers.length }], report: window.__BOOT_REPORT || null }]; }
   let last = null; try { last = localStorage.getItem(A.prefKey('cb-last')); } catch (e) { }
-  if (A.cos.length) await A.useCompany((A.cos.find(c => c.id === last) || A.cos[0]).id); else { shell(); route(); }
+  /* the company used last opens by itself only when its books can be shown: from files at once, from live Tally when that company is open there
+     (LV.poll looks once). Otherwise no company is chosen until the user selects one. The team version keeps opening the last one */
+  const rec = A.cos.find(c => c.id === last) || (A.cos.length === 1 || A.team ? A.cos[0] : null), far = !A.team && rec && rec.live && rec.live.on;
+  if (rec && (A.team || rec.ds && !far)) await A.useCompany(rec.id); else { if (rec && rec.ds && window.LV) A.waiting = rec; shell(); route(); }
+  A.ready = true; /* the saved companies are known */ if (A.waiting) LV.poll();
 };
 window.addEventListener('DOMContentLoaded', boot);
 })();

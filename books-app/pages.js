@@ -20,6 +20,7 @@ const ledgerSplit = (M, i, a, b) => { let g = 0, cn = 0, adj = 0; for (const p o
 /* ---------- welcome (no company yet) ---------- */
 P.welcome = el => {
   const co = A.co;
+  if (!co && A.cos.length) { el.innerHTML = `<div class="view">${head('Select a company', 'Choose the company you want to work on.')}<div class="panel"><div class="bd" style="padding:22px 24px"><div class="ctrls" id="cosel" style="flex-wrap:wrap">${A.cos.map(c => `<button class="btn" data-co="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div></div></div>`; el.querySelectorAll('[data-co]').forEach(b => b.onclick = () => A.useCompany(b.dataset.co)); return; }
   el.innerHTML = `<div class="view">${head(co ? co.name : 'Welcome', co ? 'This company has no books yet.' : 'Accounting, financial statements and MIS for any company, straight from its Tally books.')}
   <div class="panel"><div class="bd" style="padding:22px 24px">
    <p style="margin:0 0 14px;max-width:70ch">${co ? 'Import its Tally reports to open the dashboard, statements and MIS. You can already add its reference MIS and connect its data folder.' : 'Add each company you look after, whatever its business. Every company keeps its own books, MIS format, data folder and people.'}</p>
@@ -291,7 +292,7 @@ P.soon = (el, k) => {
 /* ---------- settings ---------- */
 const STABS = [['data', 'Data & sync'], ['companies', 'Clients & companies'], ['mapping', 'Ledger mapping'], ['channels', 'Channel mapping'], ['vouchers', 'Voucher types'], ['terms', 'Credit terms'], ['groups', 'Customer & vendor groups'], ['banks', 'Bank accounts'], ['users', 'Users & roles']];
 P.settings = (el, tab) => {
-  el.innerHTML = `<div class="view">${head('Settings', A.co ? esc(A.co.name) : 'Add a company to begin')}<nav class="tabs">${STABS.map(([k, l]) => `<a href="#/settings/${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</nav><div id="setb"></div></div>`;
+  el.innerHTML = `<div class="view">${head('Settings', A.co ? esc(A.co.name) : A.cos.length ? 'No company selected' : 'Add a company to begin')}<nav class="tabs">${STABS.map(([k, l]) => `<a href="#/settings/${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</nav><div id="setb"></div></div>`;
   const b = $('#setb');
   if (!A.M && !['data', 'companies', 'users'].includes(tab)) { b.innerHTML = '<div class="notice">Import this company\'s Tally reports first (Data & sync).</div>'; return; }
   ({ data: P.setData, companies: P.setCompanies, mapping: P.setMapping, channels: P.setChannels, vouchers: P.setVouchers, terms: P.setTerms, groups: P.setGroups, banks: P.setBanks, users: P.setUsers }[tab] || P.setData)(b);
